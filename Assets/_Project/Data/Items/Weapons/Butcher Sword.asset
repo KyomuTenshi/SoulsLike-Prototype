@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8bbabfa9943f14788b6a6da2436b402a, type: 3}
+  m_Name: Butcher Sword
+  m_EditorClassIdentifier: Assembly-CSharp::SG.WeaponItem
+  itemIcon: {fileID: 21300000, guid: 0f14420a7798e4245b19975e7dd2e616, type: 3}
+  itemName: Butcher Sword
+  itemID: 3
+  weaponPrefab: {fileID: 393497259327669567, guid: e0b22c2adf22544818fd2a05bfe96cb6, type: 3}
+  isUnarmed: 0
+  weaponController: {fileID: 22100000, guid: fd306b9e6b0f4bc1ac394422cc6ea9bb, type: 2}
+  offHandIdleAnimation: Left_Arm_Idle_01
+  mainHandIdleAnimation: Right_Arm_Idle_01
+  twoHandIdleAnimation: TH_Idle
+  weaponType: 3
+  canBeBuffed: 1
+  physicalDamage: 25
+  fireDamage: 0
+  criticalDamageMultiplier: 4
+  lightAttackDamageModifier: 1
+  heavyAttackDamageModifier: 1.5
+  guardBreakModifier: 1.5
+  poiseBreak: 25
+  offensivePoiseBonus: 20
+  physicalBlockingDamageAbsorption: 50
+  fireBlockingDamageAbsorption: 0
+  stability: 45
+  baseStaminaCost: 10
+  lightAttackStaminaMultiplier: 1.5
+  heavyAttackStaminaMultiplier: 3
+  oh_hold_RB_Action: {fileID: 0}
+  oh_tap_RB_Action: {fileID: 11400000, guid: 5dc6c364c1514edeb54c868f436e89b0, type: 2}
+  oh_tap_LB_Action: {fileID: 0}
+  oh_hold_LB_Action: {fileID: 11400000, guid: cabbfa1217ad4fbea376e7c655d02618, type: 2}
+  oh_tap_RT_Action: {fileID: 11400000, guid: 5d6213d9714e43ada9ae77f35a4242ca, type: 2}
+  oh_hold_RT_Action: {fileID: 11400000, guid: cec565220294423c95884970b539abea, type: 2}
+  oh_tap_LT_Action: {fileID: 11400000, guid: 5dc6c364c1514edeb54c868f436e89b0, type: 2}
+  oh_hold_LT_Action: {fileID: 0}
+  th_hold_RB_Action: {fileID: 0}
+  th_tap_RB_Action: {fileID: 11400000, guid: 5dc6c364c1514edeb54c868f436e89b0, type: 2}
+  th_tap_LB_Action: {fileID: 0}
+  th_hold_LB_Action: {fileID: 0}
+  th_tap_RT_Action: {fileID: 11400000, guid: 5d6213d9714e43ada9ae77f35a4242ca, type: 2}
+  th_hold_RT_Action: {fileID: 11400000, guid: cec565220294423c95884970b539abea, type: 2}
+  th_tap_LT_Action: {fileID: 0}
+  th_hold_LT_Action: {fileID: 0}
+  weaponWhooshes:
+  - {fileID: 8300000, guid: 1739209776dcd49b0b825d17d1c7e14a, type: 3}
+  - {fileID: 8300000, guid: dd4a8ef84667144818dad8c0318e4478, type: 3}
+  - {fileID: 8300000, guid: 050ee588ff5c642eb83b85d5cbf27b21, type: 3}
