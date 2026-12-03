@@ -1,0 +1,498 @@
+using AshenMenu;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.UI;
+
+namespace SG
+{
+    // Интерфейс игрока в стиле главного меню EIDOLON: The Godless (MainMenu-Template), раскладка — как у NieR Replicant:
+    // здоровье слева вверху, ячейки быстрого доступа крестом справа внизу, метка захвата цели, меню — раскрытый журнал.
+    // Бумага, скотч, чернила, ромбовые маркеры, шрифты Cinzel / EB Garamond / IM Fell English
+    // и эмблема с крыльями (красная и белая).
+    // Собирается вместе со сценой (Tools ▸ SoulsLike ▸ Build Test Location) или отдельно (Tools ▸ SoulsLike ▸ Build HUD).
+    // Меню инвентаря — HUDBuilder.Inventory.cs, полоска здоровья врага — HUDBuilder.EnemyBar.cs.
+    public static partial class HUDBuilder
+    {
+        const string UIArt = "Assets/_Project/Art/UI/";
+        const string FontsRoot = "Assets/_ThirdParty/Fonts/";
+        const string AudioRoot = "Assets/_Project/Audio/";
+        const string DefaultUIActionsPath = "Packages/com.unity.inputsystem/InputSystem/Plugins/PlayerInput/DefaultInputActions.inputactions";
+
+        // Палитра главного меню
+        static readonly Color Ink = new Color32(34, 33, 42, 255);
+        static readonly Color Slate = new Color32(58, 60, 78, 255);
+        static readonly Color Ivory = new Color32(228, 223, 210, 255);
+        static readonly Color Red = new Color32(124, 28, 31, 255);
+        static readonly Color FadedRed = new Color32(150, 66, 58, 255);
+        static readonly Color PromptText = new Color32(238, 236, 232, 255);
+        static readonly Color TextDark = new Color32(62, 57, 57, 255);
+        static readonly Color BloodRed = new Color32(168, 28, 32, 255);
+        static readonly Color JournalInk = new Color32(34, 33, 42, 255);
+        static readonly Color JournalSlate = new Color32(58, 60, 78, 255);
+
+        static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
+        static readonly Vector2 TopLeft = new Vector2(0f, 1f);
+        static readonly Vector2 BottomLeft = new Vector2(0f, 0f);
+        static readonly Vector2 BottomRight = new Vector2(1f, 0f);
+        static readonly Vector2 Bottom = new Vector2(0.5f, 0f);
+        static readonly Vector2 Left = new Vector2(0f, 0.5f);
+        static readonly Vector2 Right = new Vector2(1f, 0.5f);
+        static readonly Vector2 Top = new Vector2(0.5f, 1f);
+
+        static Font fCinzelSB, fGaraB, fFellI;
+
+        [UnityEditor.MenuItem("Tools/SoulsLike/Build HUD")]
+        static void BuildInOpenScene()
+        {
+            foreach (string oldName in new[] { "HUD", "Player UI" })
+            {
+                GameObject old = GameObject.Find(oldName);
+                if (old != null)
+                    Object.DestroyImmediate(old);
+            }
+
+            Build();
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+        }
+
+        public static GameObject Build()
+        {
+            LoadFonts();
+
+            EnsureEventSystem();
+
+            // Как в оригинале: «Player UI» — холст, внутри окно HUD и окна меню
+            GameObject canvasObject = new GameObject("Player UI", typeof(RectTransform));
+            canvasObject.layer = 5;
+            Canvas canvas = canvasObject.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 10;
+            CanvasScaler scaler = canvasObject.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight = 0.5f;
+            canvasObject.AddComponent<GraphicRaycaster>();
+
+            // Звуки интерфейса (из главного меню): 2D, не зависят от положения камеры
+            AudioSource uiAudio = canvasObject.AddComponent<AudioSource>();
+            uiAudio.playOnAwake = false;
+            uiAudio.spatialBlend = 0f;
+            uiAudio.volume = 0.8f;
+
+            // Звуки меню инвентаря — тот же MenuAudio, что в главном меню (громкость из его настроек)
+            MenuAudio menuAudio = canvasObject.AddComponent<MenuAudio>();
+            menuAudio.sfxSource = uiAudio;
+            menuAudio.move = A("SFX/UI_Move.wav");
+            menuAudio.confirm = A("SFX/UI_Confirm.wav");
+            menuAudio.back = A("SFX/UI_Back.wav");
+            menuAudio.pageTurn = A("SFX/UI_PageTurn.wav");
+            menuAudio.tick = A("SFX/UI_Tick.wav");
+            menuAudio.stamp = A("SFX/UI_Stamp.wav");
+            menuAudio.transition = A("SFX/UI_Transition.wav");
+
+            GameObject hudWindow = Node("HUD", canvasObject.transform);
+            Stretch(R(hudWindow));
+            Transform root = hudWindow.transform;
+
+            BuildVitality(root);
+            BuildQuickSlots(root, uiAudio);
+            BuildInteractAlert(root, uiAudio);
+            BuildLockOnMarker(root);
+            BuildProgress(root, uiAudio);
+            BuildPoisonBars(root);
+            BuildBossHealthBar(root);
+            BuildPerfectDodgeFlash(root, uiAudio);
+            BuildAccessPointPopUp(root, uiAudio);
+
+            BuildInventory(canvasObject.transform, hudWindow);
+
+            return canvasObject;
+        }
+
+        // Мышь в меню (наведение и клик по строкам журнала) работает через EventSystem с модулем Input System
+        static void EnsureEventSystem()
+        {
+            if (Object.FindFirstObjectByType<EventSystem>() != null)
+                return;
+
+            GameObject eventSystem = new GameObject("EventSystem", typeof(EventSystem));
+            InputSystemUIInputModule module = eventSystem.AddComponent<InputSystemUIInputModule>();
+
+            // AssignDefaultActions() создаёт действия в памяти: в редакторе на них нельзя сослаться
+            // (InputActionReference требует ассет). Берётся сохранённый ассет UI-действий из пакета Input System —
+            // то же, что модуль получает при добавлении через инспектор.
+            InputActionAsset defaultActions = AssetDatabase.LoadAssetAtPath<InputActionAsset>(DefaultUIActionsPath);
+            if (defaultActions != null)
+                module.actionsAsset = defaultActions;
+            else
+                Debug.LogWarning($"[HUDBuilder] Не найден {DefaultUIActionsPath}: назначьте Actions Asset у EventSystem вручную");
+        }
+
+        #region Vitality
+        // Слева вверху: тёмная полоса кистью (Prompt Tab), белая эмблема с крыльями, имя и полоска здоровья
+        static void BuildVitality(Transform root)
+        {
+            GameObject group = Node("Vitality", root);
+            Place(R(group), TopLeft, TopLeft, new Vector2(24f, -20f), new Vector2(640f, 150f));
+
+            Image band = Img(group.transform, "Band", S("Journal/Prompt_Tab.png"), new Color(1f, 1f, 1f, 0.92f));
+            Place(band.rectTransform, TopLeft, Left, new Vector2(40f, -70f), new Vector2(600f, 76f));
+
+            Image lace = Img(group.transform, "Lace", S("Ornaments/Lace_Band.png"), WithAlpha(FadedRed, 0.6f));
+            Place(lace.rectTransform, TopLeft, Left, new Vector2(150f, -122f), new Vector2(390f, 26f));
+
+            Image crest = Img(group.transform, "Crest (Eidolon Emblem White)", S("Emblem/Eidolon_Emblem_White.png"), Color.white);
+            crest.preserveAspect = true;
+            Place(crest.rectTransform, TopLeft, Center, new Vector2(92f, -70f), new Vector2(156f, 150f));
+
+            Text title = Txt(group.transform, "Name", Spaced("EIDOLON"), fCinzelSB, 22, PromptText, TextAnchor.MiddleLeft, true);
+            Place(title.rectTransform, TopLeft, Left, new Vector2(176f, -54f), new Vector2(360f, 30f));
+
+            Image marker = Img(group.transform, "Marker", S("Ornaments/Marker_Diamond.png"), WithAlpha(Ivory, 0.85f));
+            Place(marker.rectTransform, TopLeft, Center, new Vector2(556f, -84f), new Vector2(28f, 16f));
+            marker.rectTransform.localScale = new Vector3(-1f, 1f, 1f);
+
+            // Полоска здоровья: подложка — чернильная линия, заливка — мазок кисти красным
+            GameObject sliderObject = Node("Health Bar", group.transform);
+            Place(R(sliderObject), TopLeft, Left, new Vector2(176f, -84f), new Vector2(364f, 14f));
+
+            Image track = Img(sliderObject.transform, "Background", S("Misc/White.png"), WithAlpha(Ivory, 0.22f));
+            Stretch(track.rectTransform);
+
+            GameObject fillArea = Node("Fill Area", sliderObject.transform);
+            Stretch(R(fillArea));
+            Image fill = Img(fillArea.transform, "Fill", S("Brush/Brush_Highlight.png"), BloodRed);
+            fill.rectTransform.anchorMin = Vector2.zero;
+            fill.rectTransform.anchorMax = new Vector2(1f, 1f);
+            fill.rectTransform.offsetMin = new Vector2(0f, -5f);
+            fill.rectTransform.offsetMax = new Vector2(0f, 5f);
+
+            Image line = Img(sliderObject.transform, "Ink Line", S("Lines/Ink_Wavy_Line.png"), WithAlpha(Ivory, 0.7f));
+            line.rectTransform.anchorMin = new Vector2(0f, 0f);
+            line.rectTransform.anchorMax = new Vector2(1f, 0f);
+            line.rectTransform.pivot = Top;
+            line.rectTransform.sizeDelta = new Vector2(0f, 8f);
+            line.rectTransform.anchoredPosition = new Vector2(0f, -3f);
+
+            Slider slider = sliderObject.AddComponent<Slider>();
+            slider.interactable = false;
+            slider.transition = Selectable.Transition.None;
+            slider.navigation = new Navigation { mode = Navigation.Mode.None };
+            slider.fillRect = fill.rectTransform;
+            slider.direction = Slider.Direction.LeftToRight;
+            slider.minValue = 0;
+            slider.maxValue = 100;
+            slider.value = 100;
+
+            sliderObject.AddComponent<HealthBar>();
+        }
+        #endregion
+
+        #region Quick Slots
+        // Справа внизу, как ячейки магии в NieR Replicant: крест из листков бумаги, повёрнутых ромбом.
+        // Слева и справа — оружие левой и правой руки, вверху и внизу — пустые ячейки
+        // (заклинание и расходник придут вместе с ними). В центре — красная эмблема с крыльями.
+        static void BuildQuickSlots(Transform root, AudioSource uiAudio)
+        {
+            GameObject group = Node("Quick Slots", root);
+            Place(R(group), BottomRight, Center, new Vector2(-250f, 220f), new Vector2(420f, 400f));
+
+            Image seraph = Img(group.transform, "Seraph (Eidolon Emblem Red)", S("Emblem/Eidolon_Emblem_Red.png"), new Color(1f, 1f, 1f, 0.92f));
+            seraph.preserveAspect = true;
+            Place(seraph.rectTransform, Center, Center, new Vector2(0f, 4f), new Vector2(150f, 126f));
+
+            QuickSlotUI quickSlotUI = group.AddComponent<QuickSlotUI>();
+            quickSlotUI.audioSource = uiAudio;
+            quickSlotUI.switchSound = A("SFX/UI_Move.wav");
+
+            BuildDiamondSlot(group.transform, "Up Slot (empty)", new Vector2(0f, 118f), null, out _, 0.45f);
+            // Внизу — расходник (фляга, бомба, мох): X — использовать, ↓ — следующий
+            BuildDiamondSlot(group.transform, "Consumable Slot", new Vector2(0f, -110f), "↓", out quickSlotUI.currentConsumableIcon, 1f);
+            quickSlotUI.currentConsumableCount = Txt(quickSlotUI.currentConsumableIcon.transform.parent, "Count", "", fGaraB, 22, PromptText, TextAnchor.LowerRight, true);
+            Place(quickSlotUI.currentConsumableCount.rectTransform, Center, Center, new Vector2(30f, -30f), new Vector2(60f, 30f));
+            quickSlotUI.currentConsumableIcon.enabled = false;
+            BuildDiamondSlot(group.transform, "Left Hand", new Vector2(-122f, 4f), "←", out quickSlotUI.leftWeaponIcon, 1f);
+            BuildDiamondSlot(group.transform, "Right Hand", new Vector2(122f, 4f), "→", out quickSlotUI.rightWeaponIcon, 1f);
+
+            // Названия оружия — под крестом, на ленте
+            Image divider = Img(group.transform, "Divider", S("Lines/Divider.png"), WithAlpha(Ivory, 0.75f));
+            Place(divider.rectTransform, Center, Center, new Vector2(0f, -178f), new Vector2(400f, 18f));
+
+            quickSlotUI.leftWeaponName = Txt(group.transform, "Left Weapon Name", "", fCinzelSB, 17, PromptText, TextAnchor.MiddleRight, true);
+            Place(quickSlotUI.leftWeaponName.rectTransform, Center, Right, new Vector2(-24f, -154f), new Vector2(190f, 26f));
+
+            Image fleuron = Img(group.transform, "Fleuron", S("Ornaments/Fleuron_Icon.png"), WithAlpha(Ivory, 0.85f));
+            Place(fleuron.rectTransform, Center, Center, new Vector2(0f, -154f), new Vector2(26f, 26f));
+
+            quickSlotUI.rightWeaponName = Txt(group.transform, "Right Weapon Name", "", fCinzelSB, 17, PromptText, TextAnchor.MiddleLeft, true);
+            Place(quickSlotUI.rightWeaponName.rectTransform, Center, Left, new Vector2(24f, -154f), new Vector2(190f, 26f));
+        }
+
+        // Листок бумаги, повёрнутый на 45° (ромб), с иконкой и клавишей смены снаружи креста
+        static void BuildDiamondSlot(Transform parent, string name, Vector2 position, string key, out Image icon, float alpha)
+        {
+            GameObject slot = Node(name, parent);
+            Place(R(slot), Center, Center, position, new Vector2(118f, 118f));
+
+            Image paper = Img(slot.transform, "Paper", S("Paper/Sheet_Dialog.png"), new Color(1f, 1f, 1f, alpha));
+            Place(paper.rectTransform, Center, Center, Vector2.zero, new Vector2(84f, 84f));
+            paper.rectTransform.localEulerAngles = new Vector3(0f, 0f, 45f);
+
+            Image frame = Img(slot.transform, "Ink Frame", S("Misc/White.png"), WithAlpha(Ink, 0.55f * alpha));
+            Place(frame.rectTransform, Center, Center, Vector2.zero, new Vector2(88f, 88f));
+            frame.rectTransform.localEulerAngles = new Vector3(0f, 0f, 45f);
+            frame.transform.SetSiblingIndex(0);
+
+            icon = Img(slot.transform, "Icon", null, Color.white);
+            icon.preserveAspect = true;
+            Place(icon.rectTransform, Center, Center, Vector2.zero, new Vector2(78f, 78f));
+
+            if (key == null)
+            {
+                Image mark = Img(slot.transform, "Fleuron", S("Ornaments/Fleuron_Icon.png"), WithAlpha(Slate, 0.6f));
+                Place(mark.rectTransform, Center, Center, Vector2.zero, new Vector2(30f, 30f));
+                icon.gameObject.SetActive(false);
+                return;
+            }
+
+            // Клавиша смены оружия — снаружи креста, между ромбовыми маркерами
+            bool isLeft = position.x < 0;
+            Text keyText = Txt(slot.transform, "Key", key, fGaraB, 26, PromptText, TextAnchor.MiddleCenter, true);
+            Place(keyText.rectTransform, Center, Center, new Vector2(isLeft ? -76f : 76f, 0f), new Vector2(36f, 36f));
+
+            Image keyMarker = Img(slot.transform, "Key Marker", S("Ornaments/Marker_Diamond.png"), WithAlpha(Ivory, 0.8f));
+            Place(keyMarker.rectTransform, Center, Center, new Vector2(isLeft ? -76f : 76f, -26f), new Vector2(26f, 15f));
+            if (!isLeft)
+                keyMarker.rectTransform.localScale = new Vector3(-1f, 1f, 1f);
+        }
+        #endregion
+
+        #region Lock On Marker
+        // Метка захваченной цели (LockOnMarkerUI): четыре ромба вокруг точки захвата и красная точка в центре
+        static void BuildLockOnMarker(Transform root)
+        {
+            GameObject group = Node("Lock On Marker", root);
+            Stretch(R(group));
+            CanvasGroup canvasGroup = group.AddComponent<CanvasGroup>();
+            canvasGroup.blocksRaycasts = false;
+            canvasGroup.interactable = false;
+
+            GameObject marker = Node("Marker", group.transform);
+            Place(R(marker), Center, Center, Vector2.zero, new Vector2(120f, 120f));
+
+            GameObject ring = Node("Ring", marker.transform);
+            Place(R(ring), Center, Center, Vector2.zero, new Vector2(120f, 120f));
+
+            for (int i = 0; i < 4; i++)
+            {
+                float angle = i * 90f;
+                Vector2 direction = Quaternion.Euler(0, 0, angle) * Vector2.up;
+                Image diamond = Img(ring.transform, "Diamond " + (i + 1), S("Ornaments/Marker_Diamond.png"), WithAlpha(Ivory, 0.95f));
+                Place(diamond.rectTransform, Center, Center, direction * 40f, new Vector2(26f, 15f));
+                // Большой ромб маркера смотрит к центру, малый — наружу
+                diamond.rectTransform.localEulerAngles = new Vector3(0f, 0f, angle - 90f);
+            }
+
+            Image dot = Img(marker.transform, "Center", S("Misc/Soft_Dot.png"), WithAlpha(BloodRed, 0.9f));
+            Place(dot.rectTransform, Center, Center, Vector2.zero, new Vector2(16f, 16f));
+
+            LockOnMarkerUI markerUI = group.AddComponent<LockOnMarkerUI>();
+            markerUI.marker = R(marker);
+            markerUI.ring = R(ring);
+            markerUI.group = canvasGroup;
+        }
+        #endregion
+
+        #region Interact Alert
+        // InteractableUI: подсказка у предмета («Interaction Pop Up») и окно подобранного предмета («Item Pop Up »).
+        // Имена объектов — как в оригинале: по ним PlayerManager находит окна.
+        static void BuildInteractAlert(Transform root, AudioSource uiAudio)
+        {
+            GameObject alert = Node("Interact Alert", root);
+            Stretch(R(alert));
+            InteractableUI interactableUI = alert.AddComponent<InteractableUI>();
+
+            // --- подсказка: записка на скотче, как описание в журнале главного меню
+            GameObject popUp = Node("Interaction Pop Up", alert.transform);
+            Place(R(popUp), Bottom, Bottom, new Vector2(0f, 230f), new Vector2(760f, 112f));
+            AddPopup(popUp, uiAudio, A("SFX/UI_Move.wav"), new Vector2(0f, -12f));
+
+            Image note = Img(popUp.transform, "Note Paper", S("Paper/Note_Description.png"), Color.white);
+            Stretch(note.rectTransform);
+
+            Image tape = Img(popUp.transform, "Tape", S("Paper/Tape.png"), new Color(1f, 1f, 1f, 0.95f));
+            Place(tape.rectTransform, Left, Center, new Vector2(26f, 6f), new Vector2(110f, 36f));
+            tape.rectTransform.localEulerAngles = new Vector3(0f, 0f, 87f);
+
+            Image fleuron = Img(popUp.transform, "Fleuron", S("Ornaments/Fleuron_Icon.png"), Slate);
+            Place(fleuron.rectTransform, Left, Center, new Vector2(82f, 2f), new Vector2(42f, 42f));
+
+            Text interactableText = Txt(popUp.transform, "Text", "", fGaraB, 32, Ink, TextAnchor.MiddleLeft, true, new Color(0f, 0f, 0f, 0.22f));
+            Place(interactableText.rectTransform, Left, Left, new Vector2(118f, 2f), new Vector2(460f, 50f));
+            interactableUI.interactableText = interactableText;
+
+            Image keyMarkerL = Img(popUp.transform, "Key Marker L", S("Ornaments/Marker_Diamond.png"), Red);
+            Place(keyMarkerL.rectTransform, Right, Center, new Vector2(-112f, 2f), new Vector2(30f, 17f));
+            Text key = Txt(popUp.transform, "Key", "E", fCinzelSB, 32, Red, TextAnchor.MiddleCenter);
+            Place(key.rectTransform, Right, Center, new Vector2(-80f, 2f), new Vector2(40f, 44f));
+            Image keyMarkerR = Img(popUp.transform, "Key Marker R", S("Ornaments/Marker_Diamond.png"), Red);
+            Place(keyMarkerR.rectTransform, Right, Center, new Vector2(-48f, 2f), new Vector2(30f, 17f));
+            keyMarkerR.rectTransform.localScale = new Vector3(-1f, 1f, 1f);
+
+            popUp.SetActive(false);
+
+            // --- окно подобранного предмета: карточка из журнала, печать 記録, иконка и имя предмета
+            GameObject itemPopUp = Node("Item Pop Up ", alert.transform);
+            Place(R(itemPopUp), Center, Center, new Vector2(0f, 150f), new Vector2(860f, 200f));
+            AddPopup(itemPopUp, uiAudio, A("SFX/UI_Stamp.wav"), new Vector2(0f, 18f));
+
+            Image card = Img(itemPopUp.transform, "Card", S("Journal/Slot_Card.png"), Color.white);
+            Stretch(card.rectTransform);
+
+            Image cardTape = Img(itemPopUp.transform, "Tape", S("Paper/Tape.png"), new Color(1f, 1f, 1f, 0.95f));
+            Place(cardTape.rectTransform, TopLeft, Center, new Vector2(70f, -6f), new Vector2(120f, 38f));
+            cardTape.rectTransform.localEulerAngles = new Vector3(0f, 0f, -8f);
+
+            RawImage itemImage = RawImg(itemPopUp.transform, "Item Icon");
+            Place(itemImage.rectTransform, Left, Center, new Vector2(110f, 0f), new Vector2(136f, 136f));
+            interactableUI.itemImage = itemImage;
+
+            Text caption = Txt(itemPopUp.transform, "Caption", "Item obtained", fFellI, 26, Slate, TextAnchor.MiddleLeft);
+            Place(caption.rectTransform, Left, Left, new Vector2(214f, 46f), new Vector2(420f, 34f));
+
+            Text itemText = Txt(itemPopUp.transform, "Item Name", "", fCinzelSB, 40, Ink, TextAnchor.MiddleLeft, true, new Color(0f, 0f, 0f, 0.2f));
+            Place(itemText.rectTransform, Left, Left, new Vector2(214f, 2f), new Vector2(460f, 52f));
+            interactableUI.itemText = itemText;
+
+            Image rule = Img(itemPopUp.transform, "Ink Line", S("Lines/Ink_Wavy_Line.png"), WithAlpha(Ink, 0.35f));
+            Place(rule.rectTransform, Left, Left, new Vector2(210f, -30f), new Vector2(440f, 10f));
+
+            Text close = Txt(itemPopUp.transform, "Close Hint", "<color=#7C1C1F>E</color>   Close", fGaraB, 24, TextDark, TextAnchor.MiddleLeft);
+            Place(close.rectTransform, Left, Left, new Vector2(214f, -58f), new Vector2(300f, 32f));
+
+            Image seal = Img(itemPopUp.transform, "Seal (記録)", S("Misc/Seal_Recorded.png"), new Color(1f, 1f, 1f, 0.9f));
+            Place(seal.rectTransform, Right, Center, new Vector2(-92f, -4f), new Vector2(118f, 118f));
+            seal.rectTransform.localEulerAngles = new Vector3(0f, 0f, 9f);
+
+            itemPopUp.SetActive(false);
+        }
+
+        static void AddPopup(GameObject go, AudioSource uiAudio, AudioClip sound, Vector2 slideFrom)
+        {
+            go.AddComponent<CanvasGroup>();
+            HUDPopup popup = go.AddComponent<HUDPopup>();
+            popup.audioSource = uiAudio;
+            popup.showSound = sound;
+            popup.slideFrom = slideFrom;
+        }
+        #endregion
+
+        #region Helpers
+        static void LoadFonts()
+        {
+            fCinzelSB = LoadFont("Cinzel/Cinzel-SemiBold.ttf");
+            fGaraB = LoadFont("EBGaramond/EBGaramond-Bold.ttf");
+            fFellI = LoadFont("IMFellEnglish/IMFellEnglish-Italic.ttf");
+        }
+
+        static Font LoadFont(string relativePath)
+        {
+            Font font = AssetDatabase.LoadAssetAtPath<Font>(FontsRoot + relativePath);
+            if (font == null)
+                Debug.LogWarning("[HUDBuilder] Не найден шрифт " + relativePath);
+            return font;
+        }
+
+        static Sprite S(string relativePath)
+        {
+            Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(UIArt + relativePath);
+            if (sprite == null)
+                Debug.LogWarning("[HUDBuilder] Не найден спрайт " + relativePath);
+            return sprite;
+        }
+
+        static AudioClip A(string relativePath) => AssetDatabase.LoadAssetAtPath<AudioClip>(AudioRoot + relativePath);
+
+        static GameObject Node(string name, Transform parent)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform));
+            go.layer = 5; // UI
+            go.transform.SetParent(parent, false);
+            return go;
+        }
+
+        static RectTransform R(GameObject go) => (RectTransform)go.transform;
+
+        static void Place(RectTransform rt, Vector2 anchor, Vector2 pivot, Vector2 position, Vector2 size)
+        {
+            rt.anchorMin = anchor;
+            rt.anchorMax = anchor;
+            rt.pivot = pivot;
+            rt.sizeDelta = size;
+            rt.anchoredPosition = position;
+        }
+
+        static void Stretch(RectTransform rt, float left = 0, float right = 0, float top = 0, float bottom = 0)
+        {
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.pivot = Center;
+            rt.offsetMin = new Vector2(left, bottom);
+            rt.offsetMax = new Vector2(-right, -top);
+        }
+
+        static Image Img(Transform parent, string name, Sprite sprite, Color color)
+        {
+            Image image = Node(name, parent).AddComponent<Image>();
+            image.sprite = sprite;
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        static RawImage RawImg(Transform parent, string name)
+        {
+            RawImage image = Node(name, parent).AddComponent<RawImage>();
+            image.raycastTarget = false;
+            return image;
+        }
+
+        static Text Txt(Transform parent, string name, string text, Font font, int size, Color color, TextAnchor align, bool shadow = false, Color? shadowColor = null)
+        {
+            GameObject go = Node(name, parent);
+            Text t = go.AddComponent<Text>();
+            t.font = font;
+            t.text = text;
+            t.fontSize = size;
+            t.color = color;
+            t.alignment = align;
+            t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            t.verticalOverflow = VerticalWrapMode.Overflow;
+            t.supportRichText = true;
+            t.raycastTarget = false;
+
+            if (shadow)
+            {
+                Shadow s = go.AddComponent<Shadow>();
+                s.effectColor = shadowColor ?? new Color(0f, 0f, 0f, 0.55f);
+                s.effectDistance = new Vector2(1.5f, -1.5f);
+            }
+
+            return t;
+        }
+
+        static Color WithAlpha(Color c, float a)
+        {
+            c.a = a;
+            return c;
+        }
+
+        // Разрядка заглавных букв, как в меню (S t a r t)
+        static string Spaced(string s) => string.Join(" ", s.ToCharArray());
+        #endregion
+    }
+}
