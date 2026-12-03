@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2efaca0dba148adb5b0c29b4877f7ba, type: 3}
+  m_Name: Heal Player
+  m_EditorClassIdentifier: Assembly-CSharp::SG.HealingSpell
+  itemIcon: {fileID: 21300000, guid: a56a7c60a82c7c3478749596e57ce8ac, type: 3}
+  itemName: Heal Player
+  spellWarmUpFX: {fileID: 7450116815368085630, guid: de157c5e1f7793f48be2d1eb107a879a, type: 3}
+  spellCastFX: {fileID: 0}
+  spellAnimation: Spell_Heal_Start
+  focusPointCost: 30
+  isFaithSpell: 1
+  isMagicSpell: 0
+  isPyroSpell: 0
+  spellDescription: Restores a portion of the caster's health.
+  healAmount: 30
+  warmUpFXLifetime: 1.5
+  castFXLifetime: 2
