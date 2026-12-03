@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec88dee4411d4b1aaf157ea487531503, type: 3}
+  m_Name: Fire Bomb
+  m_EditorClassIdentifier: Assembly-CSharp::SG.BombConsumableItem
+  itemIcon: {fileID: 21300000, guid: 509e19e96fc3d1e4cb60200ac65cb784, type: 3}
+  itemName: Fire Bomb
+  maxItemAmount: 5
+  currentItemAmount: 5
+  itemModel: {fileID: 5828542318257852120, guid: 25b30d8e4e1244a1839e0e4ffd8fee83, type: 3}
+  consumeAnimation: Bomb Throw
+  isInteracting: 1
+  upwardVelocity: 4
+  forwardVelocity: 9
+  bombMass: 1
+  liveBombModel: {fileID: 3422297673244117381, guid: b26c97a384184a8fb0dcd4abb80d3da5, type: 3}
+  baseDamage: 60
+  explosiveDamage: 25
