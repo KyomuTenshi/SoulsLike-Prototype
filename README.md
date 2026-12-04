@@ -45,12 +45,13 @@
 
 ## Быстрый старт
 
-> Нужна **Unity 6000.3.8f1**. Сторонние ассеты уже лежат в репозитории, в `Assets/_ThirdParty/`.
+> Нужна **Unity 6000.3.8f1**. Сторонние ассеты в репозиторий не входят: перед открытием положите их в `Assets/_ThirdParty/` (список ниже).
 
 1. Склонируйте репозиторий и откройте папку в Unity Hub (**Add** → **Add project from disk**).
 2. Выполните **Tools ▸ SoulsLike ▸ Build Player Prefab**: соберутся игрок, манекен, враги, компаньон и босс.
 3. Выполните **Tools ▸ SoulsLike ▸ Build Test Location**: соберётся сцена `Assets/_Project/Scenes/TestLocation.unity` с HUD и NavMesh.
-4. Нажмите **Play**.
+4. Выполните **Tools ▸ Ashen Menu ▸ Rebuild Scenes**: соберутся главное меню и пролог. Затем включите `TestLocation` в **File ▸ Build Profiles**.
+5. Откройте `Assets/_Project/Scenes/MainMenu.unity` и нажмите **Play**.
 
 ## Возможности
 
@@ -66,6 +67,7 @@
 - **Босс.** Туманная стена, полоса здоровья внизу экрана, вторая фаза с огнём на мече и новыми атаками.
 - **Мир.** Точка доступа сохраняет игру и восполняет здоровье и расходники; сундук, лифт, подбор предметов.
 - **Шлейф клинка.** Тонкая светлая лента за мечом игрока, которая тает за доли секунды.
+- **Главное меню.** Титульный экран, новая игра с выбором сложности и слота, загрузка, настройки графики, звука и управления, экран загрузки. После пролога игра сразу переходит в тестовую локацию.
 - **HUD и меню.** Здоровье, уровень, опыт и деньги слева вверху, ячейки быстрого доступа крестом справа внизу, меню-журнал.
 
 ## Управление
@@ -115,7 +117,8 @@ Assets/_Project/
 │   ├── Environment/ точка доступа, лифт, туманная стена
 │   └── SaveSystem/  сохранение в JSON
 ├── UI/            HUD, меню-журнал, полосы здоровья врагов и босса
-└── Scenes/        TestLocation
+├── Scripts/MainMenu  сцены меню и пролога (MenuController, PrologueController)
+└── Scenes/        MainMenu, Prologue, TestLocation
 ```
 
 - **Состояния ИИ** — компоненты `State` с методом `Tick`. Гуманоид и компаньон добавляют блок, уворот, поводок к игроку и каст.
@@ -125,17 +128,18 @@ Assets/_Project/
 
 ## Сторонние ассеты
 
-Сторонние паки лежат в `Assets/_ThirdParty/` — в проект скопированы только используемые файлы:
+Сторонние паки не хранятся в Git. Положите их в `Assets/_ThirdParty/` — в проекте используются только эти папки:
 
 | Папка | Что даёт |
 |---|---|
 | `Animation` | Universal Animation Library: анимации персонажей |
-| `Fonts` | Cinzel, EB Garamond, IM Fell English |
+| `Fonts` | Cinzel, EB Garamond, IM Fell English, Shippori Mincho |
 | `Free Fantasy SFX Pack By TomMusic` | Звуки ударов и блоков |
 | `Free medieval weapons` | Модели оружия |
 | `GUI_Fantasy_Kit` | Иконки предметов |
 | `Game VFX - MagicCircle` | Эффекты заклинаний |
 | `Kevin Iglesias` | Дополнительные анимации |
+| `Music/Game Piano Music` | Фоновая музыка меню (`Piano 4`) |
 | `StylizedCharacter` | Модели персонажей |
 | `VFXPACK_FIRE_WALLCOEUR` | Огонь: бомбы, вторая фаза босса |
 | `Vefects` | Эффекты |
