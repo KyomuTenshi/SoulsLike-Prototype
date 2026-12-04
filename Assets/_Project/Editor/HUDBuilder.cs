@@ -132,8 +132,8 @@ namespace SG
         }
 
         #region Vitality
-        // Слева вверху, как в Drakengard 3: красный цветок, портрет главного героя, зелёная полоска здоровья
-        // и серебряная ветвь с шипами на её конце. Уровень, опыт и деньги добавляет BuildProgress.
+        // Слева вверху, как в Drakengard 3: портрет главного героя и зелёная полоска здоровья.
+        // Уровень и опыт добавляет BuildProgress, шкалы яда — BuildPoisonBars.
         // Арт — слоты Assets/_Project/Art/UI/Game/ (имя файла — в скобках в имени объекта): сейчас там заглушки,
         // свой арт кладётся под тем же именем и подхватывается при следующей сборке HUD.
         static void BuildVitality(Transform root)
@@ -142,11 +142,6 @@ namespace SG
             Place(R(group), TopLeft, TopLeft, new Vector2(20f, -20f), new Vector2(720f, 170f));
             Transform g = group.transform;
 
-            // Цветок позади портрета, портрет перекрывает его справа
-            Image flower = Img(g, "Flower (Game/Flower_Ornament)", G("Flower_Ornament"), Color.white);
-            flower.preserveAspect = true;
-            Place(flower.rectTransform, TopLeft, Center, new Vector2(66f, -92f), new Vector2(120f, 120f));
-
             Image portrait = Img(g, "Portrait (Game/Portrait_Player)", G("Portrait_Player"), Color.white);
             portrait.preserveAspect = true;
             Place(portrait.rectTransform, TopLeft, Center, new Vector2(128f, -84f), new Vector2(190f, 190f));
@@ -154,10 +149,6 @@ namespace SG
             Slider health = BuildStatusBar(g, "Health Bar", new Vector2(202f, -104f), new Vector2(400f, 18f), new Color32(126, 206, 96, 255));
             health.value = 100;
             health.gameObject.AddComponent<HealthBar>();
-
-            // Серебряная ветвь охватывает конец полосок и закручивается вниз
-            Image thorn = Img(g, "Thorn (Game/Status_Thorn)", G("Status_Thorn"), Color.white);
-            Place(thorn.rectTransform, TopLeft, new Vector2(0f, 0.75f), new Vector2(598f, -110f), new Vector2(150f, 90f));
         }
 
         // Полоска блока здоровья: тёмная подложка с серебряной рамкой (9-slice) и тонированная заливка
