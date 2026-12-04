@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using AshenMenu;
 using UnityEngine;
 
 namespace SG {
@@ -50,7 +51,7 @@ namespace SG {
             if (soundFX == null || audioSource == null)
                 return;
 
-            audioSource.PlayOneShot(soundFX);
+            audioSource.PlayOneShot(soundFX, GameSettings.Current.effectsVolume);
         }
 
         public virtual void PlayRandomDamageSoundFX()
@@ -95,7 +96,7 @@ namespace SG {
                 return lastPlayed;
 
             AudioClip chosen = potentialClips[Random.Range(0, potentialClips.Count)];
-            audioSource.PlayOneShot(chosen, volume);
+            audioSource.PlayOneShot(chosen, volume * GameSettings.Current.effectsVolume);
             return chosen;
         }
     }

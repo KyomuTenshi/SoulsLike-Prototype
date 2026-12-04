@@ -33,6 +33,9 @@ namespace SG {
             if (boss != null)
                 boss.WakeUp(FindFirstObjectByType<PlayerStatsManager>());
 
+            if (WorldMusic.Instance != null)
+                WorldMusic.Instance.PlayBoss();
+
             foreach (var fogWall in fogWalls)
             {
                 if (fogWall != null)
@@ -47,6 +50,9 @@ namespace SG {
 
             bossHasBeenDefeated = true;
             bossFightIsActive = false;
+
+            if (WorldMusic.Instance != null)
+                WorldMusic.Instance.PlayExploration();
 
             // В туториале полоска босса после победы оставалась на экране
             if (bossHealthBar != null)

@@ -21,9 +21,9 @@ namespace SG
         const string CameraPrefabPath = "Assets/_Project/Gameplay/Player/Prefabs/Camera Holder.prefab";
         const string DummyPrefabPath = "Assets/_Project/Gameplay/Testing/Prefabs/Training Dummy.prefab";
         const string EnemyPrefabPath = "Assets/_Project/Gameplay/Enemies/Prefabs/Enemy.prefab";
-        const string NavMeshPath = "Assets/_Project/Scenes/TestLocation/NavMesh-TestLocation.asset";
+        const string NavMeshPath = "Assets/_Project/Scenes/Test/TestLocation/NavMesh-TestLocation.asset";
         const string MaterialsFolder = "Assets/_Project/Art/Materials";
-        const string ScenePath = "Assets/_Project/Scenes/TestLocation.unity";
+        const string ScenePath = "Assets/_Project/Scenes/Test/TestLocation.unity";
 
         // Данные из оригинала (Assets/_Project/Prefabs/Player.prefab)
         const string SwordPath = "Assets/_Project/Data/Items/Weapons/Sword.asset";
@@ -142,6 +142,8 @@ namespace SG
 
             WeaponItem sword = AssetDatabase.LoadAssetAtPath<WeaponItem>(SwordPath);
             WeaponItem shield = AssetDatabase.LoadAssetAtPath<WeaponItem>(ShieldPath);
+            AssignWhooshes(sword);
+            AssignWhooshes(AssetDatabase.LoadAssetAtPath<WeaponItem>(ButcherSwordPath));
             WeaponItem unarmed = AssetDatabase.LoadAssetAtPath<WeaponItem>(UnarmedPath);
 
             GameObject root = new GameObject("Player");
@@ -160,6 +162,7 @@ namespace SG
             root.AddComponent<PlayerStatsManager>();
             PlayerEffectsManager effects = root.AddComponent<PlayerEffectsManager>();
             CharacterSoundFXManager soundFX = root.AddComponent<CharacterSoundFXManager>();
+            AddFootsteps(root);
 
             SetValues(inputHandler,
                 ("rollTapTime", 0.2f),
@@ -263,6 +266,7 @@ namespace SG
             stats.teamIDNumber = 1;
             CharacterEffectsManager effects = root.AddComponent<CharacterEffectsManager>();
             CharacterSoundFXManager soundFX = root.AddComponent<CharacterSoundFXManager>();
+            AddFootsteps(root);
 
             effects.bloodSplatterFX = LoadBloodSplatter();
             soundFX.takingDamageSounds = LoadDamageSounds();
@@ -301,6 +305,7 @@ namespace SG
             EnemyLocomotionManager locomotion = root.AddComponent<EnemyLocomotionManager>();
             EnemyInventoryManager inventory = root.AddComponent<EnemyInventoryManager>();
             CharacterSoundFXManager soundFX = root.AddComponent<CharacterSoundFXManager>();
+            AddFootsteps(root);
 
             stats.teamIDNumber = 1;
             stats.healthLevel = 10;
@@ -466,6 +471,41 @@ namespace SG
             return AssetDatabase.LoadAssetAtPath<GameObject>(BloodSplatterPath);
         }
 
+        const string ProjectSfx = "Assets/_Project/Audio/SFX/";
+        const string MusicFolder = "Assets/_ThirdParty/Music/Game Piano Music/ogg/";
+
+        // Шаги по снегу (Audio/SFX/Footstep_Snow_0N)
+        static void AddFootsteps(GameObject root, float pitch = 1f)
+        {
+            FootstepSounds steps = root.AddComponent<FootstepSounds>();
+            steps.footsteps = new[] { 1, 2, 3, 4 }
+                .Select(i => AssetDatabase.LoadAssetAtPath<AudioClip>($"{ProjectSfx}Footstep_Snow_0{i}.wav"))
+                .Where(clip => clip != null)
+                .ToArray();
+            steps.pitch = pitch;
+        }
+
+        // Взмахи меча (Sword Attack 1–3) — у оружия, проигрывает PlayerWeaponSlotManager
+        static void AssignWhooshes(WeaponItem weapon)
+        {
+            if (weapon == null)
+                return;
+
+            weapon.weaponWhooshes = new[] { 1, 2, 3 }
+                .Select(i => AssetDatabase.LoadAssetAtPath<AudioClip>($"{SoundsFolder}/Sword Attack {i}.wav"))
+                .Where(clip => clip != null)
+                .ToArray();
+            EditorUtility.SetDirty(weapon);
+        }
+
+        // Музыка локации: спокойная тема и тема босса
+        static void CreateWorldMusic()
+        {
+            WorldMusic music = new GameObject("World Music").AddComponent<WorldMusic>();
+            music.explorationMusic = AssetDatabase.LoadAssetAtPath<AudioClip>(MusicFolder + "Piano 1.ogg");
+            music.bossMusic = AssetDatabase.LoadAssetAtPath<AudioClip>(MusicFolder + "Piano 7.ogg");
+        }
+
         static AudioClip[] LoadDamageSounds()
         {
             return new[] { 1, 2, 3 }
@@ -547,6 +587,7 @@ namespace SG
 
             GameObject playerInstance = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
             PrefabUtility.InstantiatePrefab(cameraPrefab);
+            CreateWorldMusic();
 
             GameObject dummy = (GameObject)PrefabUtility.InstantiatePrefab(dummyPrefab);
             dummy.transform.position = new Vector3(0, 0, 5);
@@ -628,12 +669,13 @@ namespace SG
 
         static void AddSceneToBuildSettings(string path)
         {
-            var scenes = EditorBuildSettings.scenes.ToList();
-
-            if (scenes.Any(s => s.path == path))
-                return;
-
-            scenes.Insert(0, new EditorBuildSettingsScene(path, true));
+            // Главное меню и пролог остаются первыми; дубли и сцены, которых уже нет на диске, убираются
+            string name = Path.GetFileNameWithoutExtension(path);
+            var scenes = EditorBuildSettings.scenes
+                .Where(s => File.Exists(s.path) && Path.GetFileNameWithoutExtension(s.path) != name)
+                .GroupBy(s => s.path).Select(g => g.First())
+                .ToList();
+            scenes.Add(new EditorBuildSettingsScene(path, true));
             EditorBuildSettings.scenes = scenes.ToArray();
         }
         #endregion

@@ -63,11 +63,10 @@ namespace SG
 
         static AudioClip[] LoadBlockSounds()
         {
-            return AssetDatabase.FindAssets("t:AudioClip Block", new[] { SoundsFolder })
-                .Select(guid => AssetDatabase.LoadAssetAtPath<AudioClip>(AssetDatabase.GUIDToAssetPath(guid)))
+            // Удар о щит (Audio/SFX/Shield_Block_0N)
+            return new[] { 1, 2 }
+                .Select(i => AssetDatabase.LoadAssetAtPath<AudioClip>($"{ProjectSfx}Shield_Block_0{i}.wav"))
                 .Where(clip => clip != null)
-                .OrderBy(clip => clip.name)
-                .Take(4)
                 .ToArray();
         }
 
@@ -104,6 +103,7 @@ namespace SG
             EnemyLocomotionManager locomotion = root.AddComponent<EnemyLocomotionManager>();
             inventory = root.AddComponent<EnemyInventoryManager>();
             CharacterSoundFXManager soundFX = root.AddComponent<CharacterSoundFXManager>();
+            AddFootsteps(root);
 
             stats.teamIDNumber = team;
             stats.healthLevel = 10;
@@ -273,7 +273,7 @@ namespace SG
             SetRewards(stats, 600, 400);
 
             EnemyBossManager boss = root.AddComponent<EnemyBossManager>();
-            boss.bossName = "Warden of the Ashen Gate";
+            boss.bossName = "Страж Пепельных Врат";
             boss.particleFX = AssetDatabase.LoadAssetAtPath<GameObject>(BossFirePath);
 
             inventory.rightWeapon = AssetDatabase.LoadAssetAtPath<WeaponItem>(ButcherSwordPath);
@@ -554,7 +554,7 @@ namespace SG
             interactCollider.radius = 0.7f;
 
             OpenChest openChest = chest.AddComponent<OpenChest>();
-            openChest.interactableText = "Open Chest";
+            openChest.interactableText = "Открыть сундук";
             openChest.radius = 1f;
             openChest.lid = hinge.transform;
             openChest.playerStandingPosition = standing.transform;
@@ -637,7 +637,7 @@ namespace SG
                 consumablePickUp.consumable = item;
                 consumablePickUp.amount = 3;
                 if (string.IsNullOrEmpty(consumablePickUp.interactableText))
-                    consumablePickUp.interactableText = "Pick Up";
+                    consumablePickUp.interactableText = "Подобрать";
                 EditorUtility.SetDirty(consumablePickUp);
             }
         }
