@@ -149,7 +149,7 @@ namespace SG
 
             Image portrait = Img(g, "Portrait (Game/Portrait_Player)", G("Portrait_Player"), Color.white);
             portrait.preserveAspect = true;
-            Place(portrait.rectTransform, TopLeft, Center, new Vector2(140f, -84f), new Vector2(140f, 140f));
+            Place(portrait.rectTransform, TopLeft, Center, new Vector2(128f, -84f), new Vector2(190f, 190f));
 
             Slider health = BuildStatusBar(g, "Health Bar", new Vector2(202f, -104f), new Vector2(400f, 18f), new Color32(126, 206, 96, 255));
             health.value = 100;
@@ -430,8 +430,11 @@ namespace SG
             }
 
             Vector4 border = name == "Bar_Track" ? new Vector4(6, 6, 6, 6) : Vector4.zero;
-            if (importer.textureType != TextureImporterType.Sprite || importer.spriteBorder != border || importer.mipmapEnabled)
+            // Портрет без сжатия — чтобы рисунок не мылился
+            TextureImporterCompression compression = name.StartsWith("Portrait") ? TextureImporterCompression.Uncompressed : importer.textureCompression;
+            if (importer.textureType != TextureImporterType.Sprite || importer.spriteBorder != border || importer.mipmapEnabled || importer.textureCompression != compression)
             {
+                importer.textureCompression = compression;
                 importer.textureType = TextureImporterType.Sprite;
                 importer.spriteImportMode = SpriteImportMode.Single;
                 importer.alphaIsTransparency = true;
