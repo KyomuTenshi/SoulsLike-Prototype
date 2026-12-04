@@ -55,8 +55,9 @@ namespace SG
 
             progress.experienceBar = BuildStatusBar(parent, "Experience Bar", new Vector2(202f, -118f), new Vector2(330f, 10f), new Color32(170, 112, 226, 255));
 
-            progress.goldText = Txt(parent, "Gold", "0 G", fGaraB, 17, PromptText, TextAnchor.MiddleLeft, true);
-            Place(progress.goldText.rectTransform, TopLeft, Left, new Vector2(212f, -138f), new Vector2(220f, 22f));
+            // Деньги — справа над полоской, на одной линии с уровнем
+            progress.goldText = Txt(parent, "Gold", "0 G", fGaraB, 20, PromptText, TextAnchor.LowerRight, true);
+            Place(progress.goldText.rectTransform, TopLeft, new Vector2(1f, 0f), new Vector2(598f, -94f), new Vector2(200f, 30f));
 
             GameObject flash = Node("Level Up", root);
             Place(R(flash), Top, Top, new Vector2(0f, -40f), new Vector2(520f, 90f));
@@ -77,17 +78,18 @@ namespace SG
         // Под здоровьем: накопление яда (светлая) и сам яд (зелёная). Скрыты, пока яда нет
         static void BuildPoisonBars(Transform root)
         {
-            GameObject group = Node("Poison", root);
-            Place(R(group), TopLeft, TopLeft, new Vector2(200f, -176f), new Vector2(364f, 40f));
+            // Под полоской опыта, в блоке здоровья: сначала копится яд (бледная), потом действует (зелёная).
+            // Одновременно видна только одна; обе скрыты, пока яда нет (показывает PlayerEffectsManager).
+            Transform vitality = root.Find("Vitality");
+            Transform parent = vitality != null ? vitality : root;
 
-            Slider buildUp = BuildBar(group.transform, "Poison Build Up Bar", TopLeft, Left, new Vector2(0f, -8f), new Vector2(364f, 8f), WithAlpha(PoisonGreen, 0.65f), 0.18f);
+            Slider buildUp = BuildStatusBar(parent, "Poison Build Up Bar", new Vector2(202f, -132f), new Vector2(260f, 8f), WithAlpha(PoisonGreen, 0.55f));
             buildUp.gameObject.AddComponent<PoisonBuildUpBar>();
+            buildUp.gameObject.SetActive(false);
 
-            Slider amount = BuildBar(group.transform, "Poison Amount Bar", TopLeft, Left, new Vector2(0f, -26f), new Vector2(364f, 8f), PoisonGreen, 0.18f);
+            Slider amount = BuildStatusBar(parent, "Poison Amount Bar", new Vector2(202f, -132f), new Vector2(260f, 8f), PoisonGreen);
             amount.gameObject.AddComponent<PoisonAmountBar>();
-
-            Text caption = Txt(amount.transform, "Caption", "Poison", fFellI, 18, PromptText, TextAnchor.MiddleLeft, true);
-            Place(caption.rectTransform, Right, Left, new Vector2(10f, 0f), new Vector2(120f, 22f));
+            amount.gameObject.SetActive(false);
         }
         #endregion
 

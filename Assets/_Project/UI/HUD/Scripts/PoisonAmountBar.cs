@@ -14,10 +14,6 @@ namespace SG {
             slider.value = 100;
         }
 
-        private void Start()
-        {
-            gameObject.SetActive(false);
-        }
 
         public void SetPoisonAmount(int poisonAmount)
         {

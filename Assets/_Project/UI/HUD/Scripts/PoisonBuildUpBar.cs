@@ -15,10 +15,6 @@ namespace SG {
             slider.value = 0;
         }
 
-        private void Start()
-        {
-            gameObject.SetActive(false);
-        }
 
         public void SetPoisonBuildUpAmount(int currentPoisonBuildup)
         {

@@ -192,30 +192,31 @@ namespace SG
         #endregion
 
         #region Quick Slots
-        // Справа внизу, как ячейки магии в NieR Replicant: крест из листков бумаги, повёрнутых ромбом.
-        // Слева и справа — оружие левой и правой руки, вверху и внизу — пустые ячейки
-        // (заклинание и расходник придут вместе с ними). В центре — красная эмблема с крыльями.
+        // Справа внизу, как ячейки магии в NieR Replicant: листки бумаги, повёрнутые ромбом и сложенные вплотную.
+        // Слева и справа — оружие левой и правой руки, внизу — расходник, вверху — пустая ячейка.
+        // Крест скрыт и появляется при смене оружия или расходника.
         static void BuildQuickSlots(Transform root, AudioSource uiAudio)
         {
             GameObject group = Node("Quick Slots", root);
             Place(R(group), BottomRight, Center, new Vector2(-250f, 220f), new Vector2(420f, 400f));
 
-            Image seraph = Img(group.transform, "Seraph (Eidolon Emblem Red)", S("Emblem/Eidolon_Emblem_Red.png"), new Color(1f, 1f, 1f, 0.92f));
-            seraph.preserveAspect = true;
-            Place(seraph.rectTransform, Center, Center, new Vector2(0f, 4f), new Vector2(150f, 126f));
-
             QuickSlotUI quickSlotUI = group.AddComponent<QuickSlotUI>();
             quickSlotUI.audioSource = uiAudio;
             quickSlotUI.switchSound = A("SFX/UI_Move.wav");
 
-            BuildDiamondSlot(group.transform, "Up Slot (empty)", new Vector2(0f, 118f), null, out _, 0.45f);
+            // Крест скрыт, пока игрок не сменит оружие или расходник (QuickSlotUI.Show)
+            quickSlotUI.group = group.AddComponent<CanvasGroup>();
+            quickSlotUI.group.alpha = 0f;
+            quickSlotUI.group.blocksRaycasts = false;
+
+            BuildDiamondSlot(group.transform, "Up Slot (empty)", new Vector2(0f, 59f), null, out _, 0.45f);
             // Внизу — расходник (фляга, бомба, мох): X — использовать, ↓ — следующий
-            BuildDiamondSlot(group.transform, "Consumable Slot", new Vector2(0f, -110f), "↓", out quickSlotUI.currentConsumableIcon, 1f);
+            BuildDiamondSlot(group.transform, "Consumable Slot", new Vector2(0f, -59f), "↓", out quickSlotUI.currentConsumableIcon, 1f);
             quickSlotUI.currentConsumableCount = Txt(quickSlotUI.currentConsumableIcon.transform.parent, "Count", "", fGaraB, 22, PromptText, TextAnchor.LowerRight, true);
             Place(quickSlotUI.currentConsumableCount.rectTransform, Center, Center, new Vector2(30f, -30f), new Vector2(60f, 30f));
             quickSlotUI.currentConsumableIcon.enabled = false;
-            BuildDiamondSlot(group.transform, "Left Hand", new Vector2(-122f, 4f), "←", out quickSlotUI.leftWeaponIcon, 1f);
-            BuildDiamondSlot(group.transform, "Right Hand", new Vector2(122f, 4f), "→", out quickSlotUI.rightWeaponIcon, 1f);
+            BuildDiamondSlot(group.transform, "Left Hand", new Vector2(-59f, 0f), "←", out quickSlotUI.leftWeaponIcon, 1f);
+            BuildDiamondSlot(group.transform, "Right Hand", new Vector2(59f, 0f), "→", out quickSlotUI.rightWeaponIcon, 1f);
 
             // Названия оружия — под крестом, на ленте
             Image divider = Img(group.transform, "Divider", S("Lines/Divider.png"), WithAlpha(Ivory, 0.75f));

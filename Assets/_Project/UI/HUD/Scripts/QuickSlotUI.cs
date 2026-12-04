@@ -22,6 +22,19 @@ namespace SG {
         public AudioSource audioSource;
         public AudioClip switchSound;
 
+        // Нет в оригинале: крест скрыт и появляется, когда игрок меняет оружие или расходник либо тратит предмет,
+        // затем через visibleTime секунд тает
+        [Header("Visibility")]
+        public CanvasGroup group;
+        public float visibleTime = 3f;
+        public float fadeTime = 0.35f;
+        float visibleTimer;
+
+        public void Show()
+        {
+            visibleTimer = visibleTime;
+        }
+
         // Первая загрузка оружия в начале игры — без звука
         bool leftLoaded;
         bool rightLoaded;
@@ -41,14 +54,25 @@ namespace SG {
 
             UpdateConsumableCount();
 
-            if (playSound && audioSource != null && switchSound != null)
-                audioSource.PlayOneShot(switchSound);
+            if (playSound)
+            {
+                Show();
+                if (audioSource != null && switchSound != null)
+                    audioSource.PlayOneShot(switchSound);
+            }
         }
 
         // Количество меняется, когда предмет тратится — сверяется каждый кадр
         void LateUpdate()
         {
             UpdateConsumableCount();
+
+            if (group == null)
+                return;
+
+            visibleTimer -= Time.unscaledDeltaTime;
+            float target = visibleTimer > 0f ? 1f : 0f;
+            group.alpha = Mathf.MoveTowards(group.alpha, target, Time.unscaledDeltaTime / Mathf.Max(0.01f, fadeTime));
         }
 
         void UpdateConsumableCount()
@@ -58,7 +82,12 @@ namespace SG {
 
             string count = shownConsumable != null ? shownConsumable.currentItemAmount.ToString() : "";
             if (currentConsumableCount.text != count)
+            {
+                // Предмет потратили — крест коротко показывается (первое заполнение в начале игры — нет)
+                if (!string.IsNullOrEmpty(currentConsumableCount.text))
+                    Show();
                 currentConsumableCount.text = count;
+            }
         }
 
         public void UpdateWeaponQuickSlotUI(bool isLeft, WeaponItem weapon)
@@ -109,8 +138,12 @@ namespace SG {
 
         void PlaySwitchSound(ref bool loaded)
         {
-            if (loaded && audioSource != null && switchSound != null)
-                audioSource.PlayOneShot(switchSound);
+            if (loaded)
+            {
+                Show();
+                if (audioSource != null && switchSound != null)
+                    audioSource.PlayOneShot(switchSound);
+            }
 
             loaded = true;
         }
