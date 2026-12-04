@@ -75,19 +75,19 @@ namespace SG {
 
             HandleFogWallPassing();
 
-            isInteracting = anim.GetBool("isInteracting");
-            canDoCombo = anim.GetBool("canDoCombo");
+            isInteracting = anim.GetBool(AnimatorParams.IsInteracting);
+            canDoCombo = anim.GetBool(AnimatorParams.CanDoCombo);
             // EP96: canRotate читается из аниматора вместе с остальными флагами, до обработки ввода
-            canRotate = anim.GetBool("canRotate");
+            canRotate = anim.GetBool(AnimatorParams.CanRotate);
             // EP115: замах атаки (ставят действия атак, снимают закрытие коллайдера оружия и состояние Empty)
-            isAttacking = anim.GetBool("isAttacking");
-            isPerformingFullyChargedAttack = anim.GetBool("isPerformingFullyChargedAttack");
+            isAttacking = anim.GetBool(AnimatorParams.IsAttacking);
+            isPerformingFullyChargedAttack = anim.GetBool(AnimatorParams.IsPerformingFullyChargedAttack);
             // Флаги рук ставит ввод (UpdateWhichHandCharacterIsUsing), а сбрасывает состояние Empty (ResetAnimatorBool)
-            isUsingRightHand = anim.GetBool("isUsingRightHand");
-            isUsingLeftHand = anim.GetBool("isUsingLeftHand");
-            isInvulnerable = anim.GetBool("isInvulnerable");
-            anim.SetBool("isInAir", isInAir);
-            anim.SetBool("isBlocking", isBlocking);
+            isUsingRightHand = anim.GetBool(AnimatorParams.IsUsingRightHand);
+            isUsingLeftHand = anim.GetBool(AnimatorParams.IsUsingLeftHand);
+            isInvulnerable = anim.GetBool(AnimatorParams.IsInvulnerable);
+            anim.SetBool(AnimatorParams.IsInAir, isInAir);
+            anim.SetBool(AnimatorParams.IsBlocking, isBlocking);
 
             // Спринт учитывается только при движении: удержание кнопки на месте не должно включать анимацию спринта.
             isSprinting = inputHandler.b_input && inputHandler.moveAmount > 0;
@@ -117,8 +117,8 @@ namespace SG {
         public override void UpdateWhichHandCharacterIsUsing(bool usingRightHand)
         {
             base.UpdateWhichHandCharacterIsUsing(usingRightHand);
-            anim.SetBool("isUsingRightHand", isUsingRightHand);
-            anim.SetBool("isUsingLeftHand", isUsingLeftHand);
+            anim.SetBool(AnimatorParams.IsUsingRightHand, isUsingRightHand);
+            anim.SetBool(AnimatorParams.IsUsingLeftHand, isUsingLeftHand);
         }
 
         // Камера обновляется в LateUpdate (в туториале — FixedUpdate): каждый кадр и после перемещения персонажа.
@@ -158,10 +158,12 @@ namespace SG {
         public void CheckForInteractableObject()
         {
             Vector3 checkPosition = transform.position + Vector3.up * interactCheckHeight + transform.forward * interactCheckForward;
-            Collider[] colliders = Physics.OverlapSphere(checkPosition, interactCheckRadius, cameraHandler.ignoreLayers, QueryTriggerInteraction.Collide);
+            Collider[] colliders = PhysicsBuffer.Colliders;
+            int count = PhysicsBuffer.OverlapSphere(checkPosition, interactCheckRadius, cameraHandler.ignoreLayers, QueryTriggerInteraction.Collide);
 
-            foreach (Collider collider in colliders)
+            for (int c = 0; c < count; c++)
             {
+                Collider collider = colliders[c];
                 if (!collider.CompareTag("Interactable"))
                     continue;
 
@@ -180,7 +182,7 @@ namespace SG {
                     }
 
                     string interactableText = interactableObject.interactableText;
-                    interactableUI.interactableText.text = interactableText;
+                    interactableUI.interactableText.text = AshenMenu.Loc.T(interactableText);
                     interactableUIGameObject.SetActive(true);
 
                     if (inputHandler.a_Input && !isInteracting)
@@ -355,6 +357,13 @@ namespace SG {
                 if (accessPoint.hasBeenActivated)
                     currentCharacterSaveData.activatedAccessPoints.Add(accessPoint.name);
             }
+
+            WorldState.WriteTo(currentCharacterSaveData);
+
+            currentCharacterSaveData.weaponInventoryIDs = new System.Collections.Generic.List<int>();
+            foreach (WeaponItem weapon in inventory.weaponInventory)
+                if (weapon != null)
+                    currentCharacterSaveData.weaponInventoryIDs.Add(weapon.itemID);
         }
 
         public void LoadCharacterDataFromCurrentCharacterSaveData(ref CharacterSaveData currentCharacterSaveData)
@@ -390,12 +399,26 @@ namespace SG {
                     accessPoint.SetActivated(true);
             }
 
+            WorldState.ApplyFrom(currentCharacterSaveData);
+
             WorldItemDataBase database = WorldItemDataBase.Instance;
 
             if (database == null)
             {
                 Debug.LogWarning("PlayerManager: на сцене нет World Item Database — оружие из сохранения не загружено");
                 return;
+            }
+
+            // Инвентарь оружия: в старых сохранениях списка нет — тогда остаётся стартовый
+            if (currentCharacterSaveData.weaponInventoryIDs != null && currentCharacterSaveData.weaponInventoryIDs.Count > 0)
+            {
+                inventory.weaponInventory.Clear();
+                foreach (int id in currentCharacterSaveData.weaponInventoryIDs)
+                {
+                    WeaponItem weapon = database.GetWeaponItemByID(id);
+                    if (weapon != null)
+                        inventory.weaponInventory.Add(weapon);
+                }
             }
 
             WeaponItem unarmed = weaponSlots != null ? weaponSlots.unarmedWeapon : null;

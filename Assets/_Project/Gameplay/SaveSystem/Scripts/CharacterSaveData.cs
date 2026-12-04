@@ -28,5 +28,12 @@ namespace SG {
         // Включённые точки доступа (по имени объекта на сцене)
         [Header("World")]
         public List<string> activatedAccessPoints = new List<string>();
+        // Подобранные предметы и открытые сундуки (WorldState)
+        public List<string> lootedItems = new List<string>();
+        public List<string> openedChests = new List<string>();
+
+        // Всё оружие в инвентаре (ID), не только то, что в руках
+        [Header("Inventory")]
+        public List<int> weaponInventoryIDs = new List<int>();
     }
 }

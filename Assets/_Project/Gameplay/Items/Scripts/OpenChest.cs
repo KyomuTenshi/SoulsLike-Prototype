@@ -31,9 +31,13 @@ namespace SG {
 
         bool isOpened;
 
+        public string WorldId { get; private set; }
+        string ItemId => WorldId + "/item";
+
         private void Awake()
         {
             openChest = GetComponent<OpenChest>();
+            WorldId = WorldState.MakeId(this);
 
             if (lid == null)
                 lid = FindChildRecursive(transform, lidObjectName);
@@ -46,6 +50,7 @@ namespace SG {
                 return;
 
             isOpened = true;
+            WorldState.MarkOpened(WorldId);
 
             Vector3 rotationDirection = transform.position - playerManager.transform.position;
             rotationDirection.y = 0;
@@ -63,6 +68,44 @@ namespace SG {
                 StartCoroutine(OpenLid());
 
             StartCoroutine(SpawnItemInChest());
+        }
+
+        // Сундук, открытый в сохранении: крышка сразу поднята, а неподобранный предмет лежит рядом
+        public void RestoreOpened()
+        {
+            isOpened = true;
+
+            if (lid != null && playerStandingPosition != null)
+            {
+                Vector3 away = transform.position - playerStandingPosition.position;
+                away.y = 0;
+                if (away.sqrMagnitude > 0.0001f)
+                    lid.RotateAround(lid.position, Vector3.Cross(Vector3.up, away.normalized), lidOpenAngle);
+            }
+
+            if (itemSpawner != null && !WorldState.IsLooted(ItemId))
+            {
+                Vector3 towardsPlayer = playerStandingPosition != null ? playerStandingPosition.position - transform.position : transform.forward;
+                towardsPlayer.y = 0;
+                if (towardsPlayer.sqrMagnitude < 0.0001f)
+                    towardsPlayer = transform.forward;
+
+                Vector3 position = transform.position + towardsPlayer.normalized * itemDropDistance;
+                if (Physics.Raycast(position + Vector3.up * 3f, Vector3.down, out RaycastHit hit, 10f,
+                        Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                    position.y = hit.point.y;
+
+                GameObject item = Instantiate(itemSpawner, position, transform.rotation);
+                WeaponPickUp weaponPickUp = item.GetComponent<WeaponPickUp>();
+                if (weaponPickUp != null)
+                {
+                    if (itemInChest != null)
+                        weaponPickUp.weapon = itemInChest;
+                    weaponPickUp.SetWorldId(ItemId);
+                }
+            }
+
+            Destroy(this);
         }
 
         // Крышка поворачивается вокруг своего шарнира (pivot объекта крышки) от игрока: передний край уходит вверх.
@@ -104,6 +147,9 @@ namespace SG {
                 {
                     weaponPickUp.weapon = itemInChest;
                 }
+
+                if (weaponPickUp != null)
+                    weaponPickUp.SetWorldId(ItemId);
 
                 // В туториале предмет просто появляется внутри сундука. Здесь он вылетает и падает рядом.
                 yield return DropItem(spawnedItem.transform);
