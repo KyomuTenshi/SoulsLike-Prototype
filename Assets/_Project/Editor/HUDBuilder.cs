@@ -107,8 +107,70 @@ namespace SG
             BuildAccessPointPopUp(root, uiAudio);
 
             BuildInventory(canvasObject.transform, hudWindow);
+            BuildGameOver(canvasObject.transform);
 
             return canvasObject;
+        }
+
+        // Экран смерти: тёмная бумага с разрывом, «КОНЕЦ ИГРЫ», Продолжить / Выйти (GameOverUI)
+        static void BuildGameOver(Transform canvasRoot)
+        {
+            GameObject root = Node("Game Over", canvasRoot);
+            Stretch(R(root));
+            CanvasGroup group = root.AddComponent<CanvasGroup>();
+            GameOverUI ui = root.AddComponent<GameOverUI>();
+            ui.group = group;
+
+            Image black = Img(root.transform, "Black", S("Misc/White.png"), Color.black);
+            Stretch(black.rectTransform);
+            black.raycastTarget = true;
+
+            Image paper = Img(root.transform, "Torn Paper", G("GameOver_Background"), Color.white);
+            Place(paper.rectTransform, Center, Center, Vector2.zero, new Vector2(1920f, 1080f));
+            AspectRatioFitter fit = paper.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fit.aspectRatio = 16f / 9f;
+            ui.paper = paper.rectTransform;
+
+            GameObject titleGo = Node("Title", root.transform);
+            Place(R(titleGo), Center, Center, new Vector2(0f, 20f), new Vector2(900f, 90f));
+            ui.title = titleGo.AddComponent<CanvasGroup>();
+            Text title = Txt(titleGo.transform, "Text", Spaced("КОНЕЦ ИГРЫ"), fGaraB, 56, new Color32(232, 230, 226, 255), TextAnchor.MiddleCenter, true, new Color(0f, 0f, 0f, 0.8f));
+            Stretch(title.rectTransform);
+
+            GameObject listGo = Node("Options", root.transform);
+            Place(R(listGo), Center, Center, new Vector2(0f, -240f), new Vector2(1200f, 60f));
+            MenuList list = listGo.AddComponent<MenuList>();
+            list.horizontal = true;
+            list.introSlide = 0f;
+            foreach (var (id, label, x) in new[] { ("continue", "ПРОДОЛЖИТЬ", -240f), ("exit", "ВЫЙТИ", 240f) })
+            {
+                GameObject go = Node("Option – " + label, listGo.transform);
+                Place(R(go), Center, Center, new Vector2(x, 0f), new Vector2(320f, 56f));
+                Image hit = go.AddComponent<Image>();
+                hit.color = new Color(0f, 0f, 0f, 0f);
+                hit.raycastTarget = true;
+                go.AddComponent<CanvasGroup>();
+                AshenMenu.MenuItem item = go.AddComponent<AshenMenu.MenuItem>();
+                item.id = id;
+
+                // Мягкое свечение под выбранным пунктом, как на референсе
+                Image glow = Img(go.transform, "Glow", S("Brush/Brush_Highlight.png"), new Color(1f, 1f, 1f, 0f));
+                Place(glow.rectTransform, Center, Center, new Vector2(0f, 1f), new Vector2(260f, 50f));
+                glow.type = Image.Type.Filled;
+                glow.fillMethod = Image.FillMethod.Horizontal;
+                item.brush = glow;
+                item.brushMaxAlpha = 0.35f;
+
+                Text t = Txt(go.transform, "Label", Spaced(label), fGaraB, 26, Color.white, TextAnchor.MiddleCenter, true, new Color(0f, 0f, 0f, 0.8f));
+                Place(t.rectTransform, Center, Center, Vector2.zero, new Vector2(320f, 50f));
+                item.label = t;
+                item.normalColor = new Color(0.45f, 0.45f, 0.45f);
+                item.selectedColor = new Color(0.95f, 0.94f, 0.92f);
+                item.selectedNudge = 0f;
+                list.items.Add(item);
+            }
+            ui.options = list;
         }
 
         // Мышь в меню (наведение и клик по строкам журнала) работает через EventSystem с модулем Input System
@@ -329,6 +391,7 @@ namespace SG
             Place(keyMarkerL.rectTransform, Right, Center, new Vector2(-112f, 2f), new Vector2(30f, 17f));
             Text key = Txt(popUp.transform, "Key", "E", fCinzelSB, 32, Red, TextAnchor.MiddleCenter);
             Place(key.rectTransform, Right, Center, new Vector2(-80f, 2f), new Vector2(40f, 44f));
+            AshenMenu.EditorTools.InputGlyphAssets.Attach(key.gameObject, PromptAction.Interact, 48f);
             Image keyMarkerR = Img(popUp.transform, "Key Marker R", S("Ornaments/Marker_Diamond.png"), Red);
             Place(keyMarkerR.rectTransform, Right, Center, new Vector2(-48f, 2f), new Vector2(30f, 17f));
             keyMarkerR.rectTransform.localScale = new Vector3(-1f, 1f, 1f);
@@ -351,7 +414,7 @@ namespace SG
             Place(itemImage.rectTransform, Left, Center, new Vector2(110f, 0f), new Vector2(136f, 136f));
             interactableUI.itemImage = itemImage;
 
-            Text caption = Txt(itemPopUp.transform, "Caption", "Item obtained", fFellI, 26, Slate, TextAnchor.MiddleLeft);
+            Text caption = Txt(itemPopUp.transform, "Caption", "Получен предмет", fFellI, 26, Slate, TextAnchor.MiddleLeft);
             Place(caption.rectTransform, Left, Left, new Vector2(214f, 46f), new Vector2(420f, 34f));
 
             Text itemText = Txt(itemPopUp.transform, "Item Name", "", fCinzelSB, 40, Ink, TextAnchor.MiddleLeft, true, new Color(0f, 0f, 0f, 0.2f));
@@ -361,7 +424,7 @@ namespace SG
             Image rule = Img(itemPopUp.transform, "Ink Line", S("Lines/Ink_Wavy_Line.png"), WithAlpha(Ink, 0.35f));
             Place(rule.rectTransform, Left, Left, new Vector2(210f, -30f), new Vector2(440f, 10f));
 
-            Text close = Txt(itemPopUp.transform, "Close Hint", "<color=#7C1C1F>E</color>   Close", fGaraB, 24, TextDark, TextAnchor.MiddleLeft);
+            Text close = Txt(itemPopUp.transform, "Close Hint", "<color=#7C1C1F>E</color>   Закрыть", fGaraB, 24, TextDark, TextAnchor.MiddleLeft);
             Place(close.rectTransform, Left, Left, new Vector2(214f, -58f), new Vector2(300f, 32f));
 
             Image seal = Img(itemPopUp.transform, "Seal (記録)", S("Misc/Seal_Recorded.png"), new Color(1f, 1f, 1f, 0.9f));
@@ -384,9 +447,11 @@ namespace SG
         #region Helpers
         static void LoadFonts()
         {
-            fCinzelSB = LoadFont("Cinzel/Cinzel-SemiBold.ttf");
+            // Cinzel и IM Fell не содержат кириллицу, поэтому весь интерфейс набран EB Garamond
+            fCinzelSB = LoadFont("EBGaramond/EBGaramond-Bold.ttf");
             fGaraB = LoadFont("EBGaramond/EBGaramond-Bold.ttf");
-            fFellI = LoadFont("IMFellEnglish/IMFellEnglish-Italic.ttf");
+            fFellI = AssetDatabase.LoadAssetAtPath<Font>("Assets/_ThirdParty/EB_Garamond/static/EBGaramond-SemiBoldItalic.ttf")
+                ?? LoadFont("EBGaramond/EBGaramond-SemiBold.ttf"); // курсив EB Garamond (кириллица), если файла нет — прямой
         }
 
         static Font LoadFont(string relativePath)
@@ -496,6 +561,7 @@ namespace SG
             t.verticalOverflow = VerticalWrapMode.Overflow;
             t.supportRichText = true;
             t.raycastTarget = false;
+            go.AddComponent<LocalizedText>();
 
             if (shadow)
             {

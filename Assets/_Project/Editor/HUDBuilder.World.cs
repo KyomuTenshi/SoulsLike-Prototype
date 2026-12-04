@@ -49,7 +49,7 @@ namespace SG
             progress.levelUpSound = A("SFX/UI_Stamp.wav");
 
             // «Lv. N» сидит на полоске здоровья от края портрета, под ней вплотную — фиолетовая полоска опыта
-            progress.levelText = Txt(parent, "Level", "Lv. 1", fCinzelSB, 24, PromptText, TextAnchor.LowerLeft, true);
+            progress.levelText = Txt(parent, "Level", "Ур. 1", fCinzelSB, 24, PromptText, TextAnchor.LowerLeft, true);
             Place(progress.levelText.rectTransform, TopLeft, new Vector2(0f, 0f), new Vector2(212f, -94f), new Vector2(200f, 30f));
 
             progress.experienceBar = BuildStatusBar(parent, "Experience Bar", new Vector2(202f, -118f), new Vector2(330f, 10f), new Color32(170, 112, 226, 255));
@@ -66,7 +66,7 @@ namespace SG
             Stretch(paper.rectTransform);
             Image tape = Img(flash.transform, "Tape", S("Paper/Tape.png"), Color.white);
             Place(tape.rectTransform, Top, Center, new Vector2(0f, -4f), new Vector2(120f, 30f));
-            Text label = Txt(flash.transform, "Text", Spaced("LEVEL UP"), fCinzelSB, 30, Ink, TextAnchor.MiddleCenter);
+            Text label = Txt(flash.transform, "Text", Spaced("НОВЫЙ УРОВЕНЬ"), fCinzelSB, 30, Ink, TextAnchor.MiddleCenter);
             Stretch(label.rectTransform);
         }
         #endregion
@@ -83,6 +83,11 @@ namespace SG
 
             Slider slider = BuildBar(group.transform, "Health Bar", Bottom, Bottom, new Vector2(0f, 20f), new Vector2(1000f, 12f), BloodRed, 0.22f);
             slider.value = 100;
+            // Сплошная заливка: у мазка кисти правый край прозрачный, и первые удары по боссу на полоске не были видны
+            Image bossFill = slider.fillRect.GetComponent<Image>();
+            bossFill.sprite = S("Misc/White.png");
+            bossFill.rectTransform.offsetMin = Vector2.zero;
+            bossFill.rectTransform.offsetMax = Vector2.zero;
 
             Image line = Img(slider.transform, "Ink Line", S("Lines/Ink_Wavy_Line.png"), WithAlpha(Ivory, 0.7f));
             line.rectTransform.anchorMin = new Vector2(0f, 0f);
@@ -113,7 +118,7 @@ namespace SG
             Image lace = Img(group.transform, "Lace", S("Ornaments/Lace_Band.png"), WithAlpha(Ivory, 0.8f));
             Place(lace.rectTransform, Center, Center, new Vector2(0f, 150f), new Vector2(420f, 26f));
 
-            Text label = Txt(group.transform, "Text", Spaced("PERFECT DODGE"), fCinzelSB, 34, PromptText, TextAnchor.MiddleCenter, true);
+            Text label = Txt(group.transform, "Text", Spaced("ИДЕАЛЬНОЕ УКЛОНЕНИЕ"), fCinzelSB, 34, PromptText, TextAnchor.MiddleCenter, true);
             Place(label.rectTransform, Center, Center, new Vector2(0f, 190f), new Vector2(700f, 50f));
 
             PerfectDodgeUI dodge = group.AddComponent<PerfectDodgeUI>();
@@ -143,7 +148,7 @@ namespace SG
             Place(seal.rectTransform, Right, Center, new Vector2(-50f, -6f), new Vector2(80f, 80f));
 
             BonfireLitPopUpUI bonfirePopUp = popUp.AddComponent<BonfireLitPopUpUI>();
-            bonfirePopUp.messageText = Txt(popUp.transform, "Text", "ACCESS POINT ACTIVATED", fCinzelSB, 30, Ink, TextAnchor.MiddleCenter);
+            bonfirePopUp.messageText = Txt(popUp.transform, "Text", "ТОЧКА ДОСТУПА АКТИВИРОВАНА", fCinzelSB, 30, Ink, TextAnchor.MiddleCenter);
             Stretch(bonfirePopUp.messageText.rectTransform, 20f, 90f, 0f, 0f);
 
             popUp.SetActive(false);
