@@ -12,6 +12,9 @@ namespace AshenMenu.EditorTools
         void OnPreprocessTexture()
         {
             if (!assetPath.StartsWith(ArtRoot) || !assetImporter.importSettingsMissing) return;
+            // 3D model textures (Art/Models/...) are not UI sprites: they keep the default texture import
+            // (DoubleSidedModelTool sets normal maps, linear data maps, mipmaps)
+            if (assetPath.StartsWith(ArtRoot + "Models/")) return;
             Configure((TextureImporter)assetImporter, assetPath);
         }
 
