@@ -1,3 +1,4 @@
+using AshenMenu;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -56,7 +57,7 @@ namespace SG {
         void SetName(string itemName)
         {
             if (itemNameText != null)
-                itemNameText.text = itemName;
+                itemNameText.text = Loc.T(itemName);
         }
 
         public void SelectThisSlot()

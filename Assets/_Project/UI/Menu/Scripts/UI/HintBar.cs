@@ -16,7 +16,7 @@ namespace AshenMenu
 
         public void SetDescription(string text, bool instant = false)
         {
-            if (description != null) description.SetText(text != null ? text.ToUpperInvariant() : string.Empty, instant);
+            if (description != null) description.SetText(text != null ? Loc.T(text).ToUpperInvariant() : string.Empty, instant);
         }
 
         public void SetPrompts(PromptSet set)
@@ -33,9 +33,9 @@ namespace AshenMenu
             string back = pad ? K("B") : K("Esc");
             prompts.text = set switch
             {
-                PromptSet.Navigate => $"{sel}  Select        {ok}  Confirm        {back}  Back",
-                PromptSet.Adjust => $"{sel}  Select        {adj}  Adjust        {back}  Back",
-                PromptSet.Back => $"{back}  Back",
+                PromptSet.Navigate => $"{sel}  {Loc.T("Выбор")}        {ok}  {Loc.T("Принять")}        {back}  {Loc.T("Назад")}",
+                PromptSet.Adjust => $"{sel}  {Loc.T("Выбор")}        {adj}  {Loc.T("Изменить")}        {back}  {Loc.T("Назад")}",
+                PromptSet.Back => $"{back}  {Loc.T("Назад")}",
                 PromptSet.AnyButton => string.Empty,
                 _ => string.Empty
             };

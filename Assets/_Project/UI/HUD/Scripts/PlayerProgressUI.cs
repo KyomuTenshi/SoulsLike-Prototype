@@ -1,3 +1,4 @@
+using AshenMenu;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
@@ -42,7 +43,7 @@ namespace SG {
         void Refresh(PlayerStatsManager stats)
         {
             if (levelText != null)
-                levelText.text = "Lv. " + stats.playerLevel;
+                levelText.text = Loc.T("Ур. ") + stats.playerLevel;
 
             if (experienceBar != null)
             {
@@ -51,7 +52,7 @@ namespace SG {
             }
 
             if (goldText != null)
-                goldText.text = stats.gold + " G";
+                goldText.text = stats.gold + Loc.T(" З");
         }
 
         void OnLeveledUp(PlayerStatsManager stats)

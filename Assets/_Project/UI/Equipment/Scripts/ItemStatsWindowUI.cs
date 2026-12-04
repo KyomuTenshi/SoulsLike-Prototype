@@ -1,3 +1,4 @@
+using AshenMenu;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -55,7 +56,7 @@ namespace SG {
 
         void SetNameAndIcon(Item item)
         {
-            itemNameText.text = item.itemName != null ? item.itemName : "";
+            itemNameText.text = item.itemName != null ? Loc.T(item.itemName) : "";
 
             if (emptyText != null)
                 emptyText.gameObject.SetActive(false);

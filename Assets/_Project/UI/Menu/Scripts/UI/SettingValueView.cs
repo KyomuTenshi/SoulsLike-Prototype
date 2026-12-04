@@ -48,7 +48,7 @@ namespace AshenMenu
 
         public void SetText(string text)
         {
-            if (valueText != null) valueText.text = text;
+            if (valueText != null) valueText.text = Loc.T(text);
         }
 
         /// <summary>Fills <paramref name="filled"/> of the gauge's segments.</summary>

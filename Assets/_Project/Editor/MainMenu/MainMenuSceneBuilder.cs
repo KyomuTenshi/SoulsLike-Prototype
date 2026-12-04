@@ -38,7 +38,7 @@ namespace AshenMenu.EditorTools
         static readonly Color Red = new Color32(124, 28, 31, 255);
         static readonly Color FadedRed = new Color32(150, 66, 58, 255);
 
-        static Font fCinzel, fCinzelSB, fGara, fGaraB, fFell, fFellI, fJP;
+        static Font fLogo, fCinzel, fCinzelSB, fGara, fGaraB, fFell, fFellI, fJP;
 
         static MainMenuSceneBuilder()
         {
@@ -63,23 +63,8 @@ namespace AshenMenu.EditorTools
         [UnityEditor.MenuItem("Tools/Ashen Menu/Rebuild Scenes", false, 1)]
         public static void RebuildMenu()
         {
-            // No modal prompt: the current scenes are copied to Scenes/Backup first, so manual edits are never lost.
-            BackupScenes();
+            // Сцены меню и пролога полностью собираются кодом, поэтому перед пересборкой копии не делаются
             BuildAll(true);
-        }
-
-        static void BackupScenes()
-        {
-            string stamp = System.DateTime.Now.ToString("yyyyMMdd_HHmmss");
-            foreach (var path in new[] { MainMenuScenePath, PrologueScenePath })
-            {
-                if (!File.Exists(path)) continue;
-                string dir = ScenesRoot + "Backup";
-                if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder(ScenesRoot.TrimEnd('/'), "Backup");
-                string dest = $"{dir}/{Path.GetFileNameWithoutExtension(path)}_{stamp}.unity";
-                AssetDatabase.CopyAsset(path, dest);
-                Debug.Log("[AshenMenu] Backed up " + path + " → " + dest);
-            }
         }
 
         [UnityEditor.MenuItem("Tools/Ashen Menu/Delete Save Files and Settings", false, 20)]
@@ -146,12 +131,15 @@ namespace AshenMenu.EditorTools
 
         static void LoadFonts()
         {
-            fCinzel = LoadFont("Cinzel/Cinzel-Regular.ttf");
-            fCinzelSB = LoadFont("Cinzel/Cinzel-SemiBold.ttf");
+            // Cinzel и IM Fell не содержат кириллицу: интерфейс набран EB Garamond, Cinzel остался только у логотипа
+            fLogo = LoadFont("Cinzel/Cinzel-SemiBold.ttf");
+            fCinzel = LoadFont("EBGaramond/EBGaramond-SemiBold.ttf");
+            fCinzelSB = LoadFont("EBGaramond/EBGaramond-Bold.ttf");
             fGara = LoadFont("EBGaramond/EBGaramond-SemiBold.ttf");
             fGaraB = LoadFont("EBGaramond/EBGaramond-Bold.ttf");
-            fFell = LoadFont("IMFellEnglish/IMFellEnglish-Regular.ttf");
-            fFellI = LoadFont("IMFellEnglish/IMFellEnglish-Italic.ttf");
+            fFell = LoadFont("EBGaramond/EBGaramond-SemiBold.ttf");
+            fFellI = AssetDatabase.LoadAssetAtPath<Font>("Assets/_ThirdParty/EB_Garamond/static/EBGaramond-SemiBoldItalic.ttf")
+                ?? LoadFont("EBGaramond/EBGaramond-SemiBold.ttf"); // курсив EB Garamond (кириллица), если файла нет — прямой
             fJP = LoadFont("ShipporiMincho/ShipporiMincho-Bold-Subset.ttf");
         }
 
@@ -246,6 +234,7 @@ namespace AshenMenu.EditorTools
             t.verticalOverflow = VerticalWrapMode.Overflow;
             t.supportRichText = true;
             t.raycastTarget = false;
+            t.gameObject.AddComponent<LocalizedText>();
             if (shadow)
             {
                 var sh = go.AddComponent<Shadow>();
@@ -298,7 +287,7 @@ namespace AshenMenu.EditorTools
             canvas.renderMode = RenderMode.ScreenSpaceCamera;
             canvas.worldCamera = cam;
             canvas.planeDistance = 5f;
-            canvas.pixelPerfect = true;
+            canvas.pixelPerfect = false; // с анимированным меню pixel perfect пересчитывает весь холст каждый кадр
             var scaler = go.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);

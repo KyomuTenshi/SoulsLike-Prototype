@@ -1,3 +1,4 @@
+using AshenMenu;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
@@ -13,7 +14,7 @@ namespace SG {
         public void DisplayPopUp(string message)
         {
             if (messageText != null && !string.IsNullOrEmpty(message))
-                messageText.text = message;
+                messageText.text = Loc.T(message);
 
             DisplayBonfireLitPopUp();
         }

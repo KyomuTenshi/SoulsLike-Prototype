@@ -1,3 +1,4 @@
+using AshenMenu;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -130,14 +131,14 @@ namespace SG {
             }
         }
 
-        // У кулаков имени нет — подпись «Bare Hands»
+        // У кулаков имени нет — подпись «Кулаки»
         void SetName(Text label, WeaponItem weapon)
         {
             if (label == null)
                 return;
 
-            string itemName = weapon != null && !string.IsNullOrEmpty(weapon.itemName) ? weapon.itemName : "Bare Hands";
-            label.text = itemName.ToUpperInvariant();
+            string itemName = weapon != null && !string.IsNullOrEmpty(weapon.itemName) ? weapon.itemName : "Кулаки";
+            label.text = Loc.T(itemName).ToUpperInvariant();
         }
 
         void PlaySwitchSound(ref bool loaded)

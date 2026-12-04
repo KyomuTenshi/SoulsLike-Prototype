@@ -1,3 +1,4 @@
+using AshenMenu;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -31,7 +32,7 @@ namespace SG {
             icon.enabled = item.itemIcon != null;
 
             if (itemNameText != null)
-                itemNameText.text = item.itemName;
+                itemNameText.text = Loc.T(item.itemName);
 
             gameObject.SetActive(true);
         }

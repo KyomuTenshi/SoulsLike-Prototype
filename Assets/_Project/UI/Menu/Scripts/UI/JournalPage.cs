@@ -30,7 +30,7 @@ namespace AshenMenu
 
         public void SetInstruction(string text)
         {
-            if (instruction != null) instruction.text = text ?? string.Empty;
+            if (instruction != null) instruction.text = Loc.T(text) ?? string.Empty;
         }
 
         /// <summary>Shows the taped note with <paramref name="text"/>, or hides it for an empty string.</summary>
@@ -38,6 +38,7 @@ namespace AshenMenu
         {
             if (notePanel == null || note == null) return;
             if (string.IsNullOrEmpty(text)) { notePanel.Hide(); return; }
+            text = Loc.T(text);
             if (!notePanel.IsVisible) { notePanel.Show(); note.SetText(text, true); }
             else note.SetText(text, instant);
         }

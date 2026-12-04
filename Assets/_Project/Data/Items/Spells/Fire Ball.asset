@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Fire Ball
   m_EditorClassIdentifier: Assembly-CSharp::SG.ProjectileSpell
   itemIcon: {fileID: 21300000, guid: f709a137f775eb6458bf5f6319587447, type: 3}
-  itemName: Fire Ball
+  itemName: "\u041E\u0433\u043D\u0435\u043D\u043D\u044B\u0439 \u0448\u0430\u0440"
   spellWarmUpFX: {fileID: 7409325145621432474, guid: 5133798137bc4d81a2f5419e57958505, type: 3}
   spellCastFX: {fileID: 230445591705831221, guid: fb426d66093b4fe3bccb64600e5af98b, type: 3}
   spellAnimation: Spell_Throw_Start

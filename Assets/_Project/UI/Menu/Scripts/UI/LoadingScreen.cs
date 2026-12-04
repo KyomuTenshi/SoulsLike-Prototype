@@ -32,10 +32,10 @@ namespace AshenMenu
         [TextArea(2, 4)]
         public string[] quotes =
         {
-            "The bells of Saint Vael have not rung in a hundred winters,\nyet every night I hear them in my sleep.",
-            "Ash falls like snow here. It never melts,\nand no one remembers what burned.",
-            "I wrote your name on the last page\nso that the book would have a reason to end.",
-            "The bridge was broken long before the war.\nWe simply stopped pretending it would be mended.",
+            "Колокола Сен-Вэля не звонили сто зим,\nно каждую ночь я слышу их во сне.",
+            "Здесь пепел падает, как снег, и никогда не тает,\nа что горело — уже никто не помнит.",
+            "Я вписал твоё имя на последнюю страницу,\nчтобы у книги появилась причина закончиться.",
+            "Мост сломали задолго до войны.\nМы просто перестали делать вид, что его починят.",
         };
 
         public bool IsLoading { get; private set; }
@@ -49,7 +49,7 @@ namespace AshenMenu
         IEnumerator Run(string sceneName, Action onBeforeActivate)
         {
             IsLoading = true;
-            if (quote != null && quotes != null && quotes.Length > 0) quote.text = quotes[UnityEngine.Random.Range(0, quotes.Length)];
+            if (quote != null && quotes != null && quotes.Length > 0) quote.text = Loc.T(quotes[UnityEngine.Random.Range(0, quotes.Length)]);
             if (quoteGroup != null) quoteGroup.alpha = 0f;
             SetProgress(0f);
             panel.Show();

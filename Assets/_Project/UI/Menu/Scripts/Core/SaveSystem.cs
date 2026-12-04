@@ -14,12 +14,19 @@ namespace AshenMenu
         public static float EnemyHealthMultiplier(Difficulty d) => d switch { Difficulty.Easy => 0.75f, Difficulty.Hard => 1.35f, _ => 1f };
         public static float HealingMultiplier(Difficulty d) => d switch { Difficulty.Easy => 1.4f, Difficulty.Hard => 0.8f, _ => 1f };
 
-        public static string Describe(Difficulty d) => d switch
+        public static string Label(Difficulty d) => Loc.T(d switch
         {
-            Difficulty.Easy => "Enemies are weaker and you take less damage.",
-            Difficulty.Hard => "Enemies are tougher and every wound runs deeper.",
-            _ => "The standard (default) difficulty setting.",
-        };
+            Difficulty.Easy => "Лёгкая",
+            Difficulty.Hard => "Сложная",
+            _ => "Обычная",
+        });
+
+        public static string Describe(Difficulty d) => Loc.T(d switch
+        {
+            Difficulty.Easy => "Враги слабее, а вы получаете меньше урона.",
+            Difficulty.Hard => "Враги крепче, а каждая рана глубже.",
+            _ => "Обычная сложность по умолчанию.",
+        });
     }
 
     /// <summary>One save file. Stored as JSON in persistentDataPath/Saves/slot_0N.json.</summary>
@@ -30,8 +37,8 @@ namespace AshenMenu
         public int slot;
         public string characterName = "Eidolon";
         public int level = 1;
-        public string chapter = "Prologue";
-        public string location = "Ruins of Saint Vael";
+        public string chapter = "Пролог";
+        public string location = "Руины Сен-Вэля";
         public string scene = "Prologue";
         public float playSeconds;
         public long savedAtTicks;

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sword
   m_EditorClassIdentifier: Assembly-CSharp::SG.WeaponItem
   itemIcon: {fileID: 21300000, guid: f1975883a318c43eda67e18a358bd5e5, type: 3}
-  itemName: Sword
+  itemName: "\u041C\u0435\u0447"
   itemID: 6
   weaponPrefab: {fileID: 393497259327669567, guid: 0a566bf19a9e24512925e7f63ee856b9, type: 3}
   isUnarmed: 0

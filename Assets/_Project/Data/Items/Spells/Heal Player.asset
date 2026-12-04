@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Heal Player
   m_EditorClassIdentifier: Assembly-CSharp::SG.HealingSpell
   itemIcon: {fileID: 21300000, guid: a56a7c60a82c7c3478749596e57ce8ac, type: 3}
-  itemName: Heal Player
+  itemName: "\u041B\u0435\u0447\u0435\u043D\u0438\u0435"
   spellWarmUpFX: {fileID: 7450116815368085630, guid: de157c5e1f7793f48be2d1eb107a879a, type: 3}
   spellCastFX: {fileID: 0}
   spellAnimation: Spell_Heal_Start

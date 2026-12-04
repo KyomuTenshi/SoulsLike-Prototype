@@ -50,9 +50,9 @@ namespace AshenMenu
             onCancel = cancel;
             page.Open(mode switch
             {
-                SlotMode.Load => "Select the game data you'd like to load.",
-                SlotMode.NewGame => "Select a save file to store your new game data.",
-                _ => "Select a save file to store your game data.",
+                SlotMode.Load => "Выберите сохранение для загрузки.",
+                SlotMode.NewGame => "Выберите файл для сохранения новой игры.",
+                _ => "Выберите файл для сохранения игры.",
             });
             Refresh();
             content.Show();
@@ -79,7 +79,7 @@ namespace AshenMenu
                 var item = list.items[i];
                 item.description = r != null
                     ? $"{r.chapter} — {r.location}."
-                    : (mode == SlotMode.Load ? "This file contains no data." : "Store your game data in this empty file.");
+                    : (mode == SlotMode.Load ? "В этом файле нет данных." : "Сохраните игру в этот пустой файл.");
             }
             UpdateDifficulty(list.Current);
         }
@@ -89,7 +89,7 @@ namespace AshenMenu
         {
             Refresh();
             if (slot >= 0 && slot < slots.Length && slots[slot].stamp != null) slots[slot].stamp.Play();
-            page.SetNote("Your game data has been recorded in the journal.");
+            page.SetNote("Игра записана в журнал.");
         }
 
         public void HandleInput()
@@ -128,9 +128,9 @@ namespace AshenMenu
             {
                 int i = item != null ? list.items.IndexOf(item) : -1;
                 var r = i >= 0 ? slots[i].Record : null;
-                difficultyValue.text = r != null ? r.difficulty.ToString() : "—";
+                difficultyValue.text = r != null ? DifficultyRules.Label(r.difficulty) : "—";
             }
-            else difficultyValue.text = shownDifficulty.ToString();
+            else difficultyValue.text = DifficultyRules.Label(shownDifficulty);
         }
 
         void Submit(int slot)
@@ -142,7 +142,7 @@ namespace AshenMenu
                 if (record == null)
                 {
                     MenuAudio.Play(Sfx.Back);
-                    page.SetNote("This file contains no data.");
+                    page.SetNote("В этом файле нет данных.");
                     return;
                 }
                 MenuAudio.Play(Sfx.Confirm, 0.7f);
@@ -156,7 +156,7 @@ namespace AshenMenu
                 return;
             }
             list.Deactivate();
-            confirm.Open("Overwrite this game data?\nThe record in this file will be lost.", new[] { "Yes", "No" }, choice =>
+            confirm.Open("Перезаписать это сохранение?\nЗапись в файле будет потеряна.", new[] { "Да", "Нет" }, choice =>
             {
                 list.Activate(slot);
                 if (choice == 0) { MenuAudio.Play(Sfx.Confirm, 0.7f); onChosen?.Invoke(slot); }

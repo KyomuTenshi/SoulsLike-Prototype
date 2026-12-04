@@ -227,7 +227,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SG.WeaponPickUp
   radius: 1
-  interactableText: Pick Up Sword
+  interactableText: "\u041F\u043E\u0434\u043E\u0431\u0440\u0430\u0442\u044C \u043C\u0435\u0447"
   itemPickUpID: 0
   hasBeenLooted: 0
   weapon: {fileID: 11400000, guid: 237451c6b74dd42dd94c0350b235e532, type: 2}

@@ -68,7 +68,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SG.PassThroughFogWall
   radius: 0.6
-  interactableText: Pass Through Fog
+  interactableText: "\u041F\u0440\u043E\u0439\u0442\u0438 \u0441\u043A\u0432\u043E\u0437\u044C \u0442\u0443\u043C\u0430\u043D"
 --- !u!1001 &6135373350278239160
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -1,3 +1,4 @@
+using AshenMenu;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -22,7 +23,7 @@ namespace SG {
 
         public void SetBossName(string name)
         {
-            bossName.text = name;
+            bossName.text = Loc.T(name);
         }
 
         public void SetUIHealthBarToActive()

@@ -29,10 +29,10 @@ namespace AshenMenu
             if (noDataText != null) noDataText.gameObject.SetActive(!has);
             if (!has) return;
             if (nameText != null) nameText.text = record.characterName;
-            if (levelText != null) levelText.text = "Level " + record.level;
+            if (levelText != null) levelText.text = Loc.T("Уровень ") + record.level;
             if (dateValue != null) dateValue.text = record.SavedAtText;
             if (playTimeValue != null) playTimeValue.text = SaveSystem.FormatTime(record.playSeconds);
-            if (locationValue != null) locationValue.text = record.location;
+            if (locationValue != null) locationValue.text = Loc.T(record.location);
         }
     }
 }

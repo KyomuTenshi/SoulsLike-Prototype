@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Fire Bomb
   m_EditorClassIdentifier: Assembly-CSharp::SG.BombConsumableItem
   itemIcon: {fileID: 21300000, guid: 509e19e96fc3d1e4cb60200ac65cb784, type: 3}
-  itemName: Fire Bomb
+  itemName: "\u041E\u0433\u043D\u0435\u043D\u043D\u0430\u044F \u0431\u043E\u043C\u0431\u0430"
   maxItemAmount: 5
   currentItemAmount: 5
   itemModel: {fileID: 5828542318257852120, guid: 25b30d8e4e1244a1839e0e4ffd8fee83, type: 3}

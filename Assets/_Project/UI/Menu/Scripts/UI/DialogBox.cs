@@ -25,7 +25,7 @@ namespace AshenMenu
         {
             IsOpen = true;
             callback = onChoice;
-            message.text = text;
+            message.text = Loc.T(text);
             bool hasDetails = !string.IsNullOrEmpty(labels);
             if (detailsRoot != null) detailsRoot.SetActive(hasDetails);
             if (detailLabels != null) detailLabels.text = labels ?? string.Empty;
@@ -38,7 +38,7 @@ namespace AshenMenu
                 bool used = i < choices.Length;
                 item.gameObject.SetActive(used);
                 if (!used) continue;
-                item.SetLabel(choices[i]);
+                item.SetLabel(Loc.T(choices[i]));
                 int captured = i;
                 item.onSubmit = () => Choose(captured);
             }

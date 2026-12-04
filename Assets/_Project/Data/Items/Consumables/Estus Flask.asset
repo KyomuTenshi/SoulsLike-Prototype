@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Estus Flask
   m_EditorClassIdentifier: Assembly-CSharp::SG.FlaskItem
   itemIcon: {fileID: 21300000, guid: 3984dd6d2de80c248ab315b7eec36edb, type: 3}
-  itemName: Estus Flask
+  itemName: "\u0426\u0435\u043B\u0435\u0431\u043D\u0430\u044F \u0444\u043B\u044F\u0433\u0430"
   maxItemAmount: 5
   currentItemAmount: 5
   itemModel: {fileID: 167955643915162082, guid: 4a15992fefd24676878466e2d6d0cafa, type: 3}

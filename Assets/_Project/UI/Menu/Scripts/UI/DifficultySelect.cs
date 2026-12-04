@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace AshenMenu
 {
-    /// <summary>"Select the game's difficulty level." — Easy / Normal / Hard / Return, with a check by the current choice.</summary>
+    /// <summary>"Выберите уровень сложности." — Easy / Normal / Hard / Return, with a check by the current choice.</summary>
     public class DifficultySelect : MonoBehaviour
     {
         public JournalPage page;
@@ -11,7 +11,7 @@ namespace AshenMenu
         public MenuList list;
         public RectTransform check;
         public float checkX = 322f;
-        public string instructionText = "Select the game's difficulty level.";
+        public string instructionText = "Выберите уровень сложности.";
 
         static readonly string[] Ids = { "easy", "normal", "hard" };
 
@@ -37,7 +37,7 @@ namespace AshenMenu
             var ret = list.Find("return");
             if (ret != null)
             {
-                ret.description = "Return to the title menu.";
+                ret.description = "Вернуться на титульный экран.";
                 ret.onSubmit = Cancel;
             }
             list.onCancel = Cancel;

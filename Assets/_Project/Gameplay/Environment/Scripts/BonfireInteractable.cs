@@ -21,10 +21,10 @@ namespace SG {
         public AudioClip saveSoundFX;
 
         [Header("Text")]
-        public string activateText = "Activate Access Point";
-        public string saveText = "Access Point: Save";
-        public string activatedMessage = "ACCESS POINT ACTIVATED";
-        public string savedMessage = "DATA SAVED";
+        public string activateText = "Активировать точку доступа";
+        public string saveText = "Точка доступа: сохранить";
+        public string activatedMessage = "ТОЧКА ДОСТУПА АКТИВИРОВАНА";
+        public string savedMessage = "ИГРА СОХРАНЕНА";
 
         AudioSource audioSource;
 

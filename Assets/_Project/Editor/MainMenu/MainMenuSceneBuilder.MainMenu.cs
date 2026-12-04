@@ -63,26 +63,33 @@ namespace AshenMenu.EditorTools
             Stretch(dimmerImg.rectTransform);
             var dimmer = Panel(dimmerImg.gameObject, Vector2.zero, false, 0.45f, 0.4f);
 
-            var settingsRoot = Node("Settings", root); Stretch(R(settingsRoot));
-            var graphics = BuildSettingsPage(settingsRoot.transform, "Graphics", SettingsCategory.Graphics, new[]
+            var settingsRoot = Node("Настройки", root); Stretch(R(settingsRoot));
+            var graphics = BuildSettingsPage(settingsRoot.transform, "Графика", SettingsCategory.Graphics, new[]
             {
-                ("brightness", "Screen Brightness", SettingValueView.Mode.Gauge),
-                ("resolution", "Resolution", SettingValueView.Mode.Choice),
-                ("fullscreen", "Screen Mode", SettingValueView.Mode.Choice),
-                ("quality", "Graphics Quality", SettingValueView.Mode.Choice),
-                ("vsync", "Vertical Sync", SettingValueView.Mode.Choice),
+                ("brightness", "Яркость экрана", SettingValueView.Mode.Gauge),
+                ("resolution", "Разрешение", SettingValueView.Mode.Choice),
+                ("fullscreen", "Режим экрана", SettingValueView.Mode.Choice),
+                ("quality", "Качество графики", SettingValueView.Mode.Choice),
+                ("vsync", "Вертикальная синхронизация", SettingValueView.Mode.Choice),
+                ("fps", "Ограничение кадров", SettingValueView.Mode.Choice),
+                ("shadows", "Тени", SettingValueView.Mode.Choice),
+                ("antialiasing", "Сглаживание", SettingValueView.Mode.Choice),
+                ("renderscale", "Масштаб рендера", SettingValueView.Mode.Choice),
+                ("textures", "Качество текстур", SettingValueView.Mode.Choice),
+                ("grass", "Дальность травы", SettingValueView.Mode.Choice),
             });
-            var sound = BuildSettingsPage(settingsRoot.transform, "Sound", SettingsCategory.Sound, new[]
+            var sound = BuildSettingsPage(settingsRoot.transform, "Звук", SettingsCategory.Sound, new[]
             {
-                ("master", "Master Volume", SettingValueView.Mode.Gauge),
-                ("music", "Music Volume", SettingValueView.Mode.Gauge),
-                ("effects", "Sound Effect Volume", SettingValueView.Mode.Gauge),
+                ("master", "Общая громкость", SettingValueView.Mode.Gauge),
+                ("music", "Громкость музыки", SettingValueView.Mode.Gauge),
+                ("effects", "Громкость эффектов", SettingValueView.Mode.Gauge),
             });
-            var gameplay = BuildSettingsPage(settingsRoot.transform, "Gameplay", SettingsCategory.Gameplay, new[]
+            var gameplay = BuildSettingsPage(settingsRoot.transform, "Игра", SettingsCategory.Gameplay, new[]
             {
-                ("sensitivity", "Controller Sensitivity", SettingValueView.Mode.Gauge),
-                ("invert", "Vertical Orientation", SettingValueView.Mode.Choice),
-                ("controls", "Controls", SettingValueView.Mode.None),
+                ("sensitivity", "Чувствительность управления", SettingValueView.Mode.Gauge),
+                ("invert", "Вертикальная ориентация", SettingValueView.Mode.Choice),
+                ("language", "Язык", SettingValueView.Mode.Choice),
+                ("controls", "Управление", SettingValueView.Mode.None),
             });
 
             var controls = BuildControlsScreen(root, out var controlsList);
@@ -206,10 +213,10 @@ namespace AshenMenu.EditorTools
                 return o;
             }
 
-            var name = Txt(go.transform, "Logo – Eidolon", "Eidolon", fCinzelSB, 158, LogoInk, TextAnchor.MiddleCenter);
+            var name = Txt(go.transform, "Logo – Eidolon", "Eidolon", fLogo, 158, LogoInk, TextAnchor.MiddleCenter);
             Place(name.rectTransform, Center, Center, new Vector2(-115f, 145f), new Vector2(1200f, 190f));
             WhiteOutline(name, 3f);
-            var sub = Txt(go.transform, "Logo – The Godless", "The Godless", fCinzelSB, 50, LogoInk, TextAnchor.MiddleRight);
+            var sub = Txt(go.transform, "Logo – The Godless", "The Godless", fLogo, 50, LogoInk, TextAnchor.MiddleRight);
             Place(sub.rectTransform, Center, Right, new Vector2(250f, 52f), new Vector2(700f, 64f));
             WhiteOutline(sub, 3f);
             return panel;
@@ -220,7 +227,7 @@ namespace AshenMenu.EditorTools
         {
             var go = Node("Title Screen", root); Stretch(R(go));
             var panel = Panel(go, new Vector2(0f, -10f), false, 1.2f, 0.5f);
-            press = Txt(go.transform, "Press Any Button", "Press Any Button", fCinzel, 36, TextDark, TextAnchor.MiddleCenter);
+            press = Txt(go.transform, "Нажмите любую кнопку", "Нажмите любую кнопку", fCinzel, 36, TextDark, TextAnchor.MiddleCenter);
             Place(press.rectTransform, Center, Center, new Vector2(0f, -300f), new Vector2(900f, 56f));
             var copy = Txt(go.transform, "Copyright", "© 2026 Piperite Games", fGara, 22, A_(TextSoft, 0.9f), TextAnchor.MiddleCenter);
             Place(copy.rectTransform, Bottom, Bottom, new Vector2(0f, 40f), new Vector2(1700f, 30f));
@@ -238,11 +245,11 @@ namespace AshenMenu.EditorTools
 
             mainList = BuildCentredList(go.transform, "Main List", new[]
             {
-                ("new", "New Game"), ("load", "Load Game"), ("options", "Settings"), ("exit", "Exit"),
+                ("new", "Новая игра"), ("load", "Загрузить игру"), ("options", "Настройки"), ("exit", "Выход"),
             });
             optionsList = BuildCentredList(go.transform, "Settings List", new[]
             {
-                ("graphics", "Graphics"), ("sound", "Sound"), ("gameplay", "Gameplay"), ("return", "Return"),
+                ("graphics", "Графика"), ("sound", "Звук"), ("gameplay", "Игра"), ("return", "Вернуться"),
             });
             return panel;
         }
@@ -351,7 +358,7 @@ namespace AshenMenu.EditorTools
             var blocker = go.AddComponent<Image>();
             blocker.color = new Color(1f, 1f, 1f, 0f); // swallows clicks behind the page
 
-            var over = Txt(go.transform, "Over Title", "Settings", fCinzel, 28, TextSoft, TextAnchor.MiddleCenter);
+            var over = Txt(go.transform, "Over Title", "Настройки", fCinzel, 28, TextSoft, TextAnchor.MiddleCenter);
             Place(over.rectTransform, Top, Center, new Vector2(0f, -20f), new Vector2(600f, 40f));
             var header = Txt(go.transform, "Header", title, fCinzelSB, 60, LogoInk, TextAnchor.MiddleCenter);
             Place(header.rectTransform, Top, Center, new Vector2(0f, -76f), new Vector2(900f, 76f));
@@ -359,7 +366,7 @@ namespace AshenMenu.EditorTools
             sheet.header = header;
             var div = Img(go.transform, "Divider", S("Lines/Divider.png"), A_(TextSoft, 0.85f));
             Place(div.rectTransform, Top, Center, new Vector2(0f, -126f), new Vector2(720f, 30f));
-            var instr = Txt(go.transform, "Instruction", "Use ↑ and ↓ to select an option and ← and → to adjust it.", fGara, 26, TextSoft, TextAnchor.MiddleCenter);
+            var instr = Txt(go.transform, "Instruction", "↑ и ↓ — выбор пункта, ← и → — изменение значения.", fGara, 26, TextSoft, TextAnchor.MiddleCenter);
             Place(instr.rectTransform, Top, Center, new Vector2(0f, -170f), new Vector2(1100f, 40f));
             sheet.instruction = instr;
 
@@ -369,7 +376,8 @@ namespace AshenMenu.EditorTools
             list.introStagger = 0.04f;
             list.introSlide = 14f;
             float y = -28f;
-            const float rowH = 54f;
+            // Чем больше строк, тем они ниже: страница графики длиннее остальных
+            float rowH = Mathf.Min(54f, 640f / (rows.Length + 3.5f));
             foreach (var r in rows)
             {
                 var item = MakeSettingRow(listGo.transform, r.id, r.label, r.mode);
@@ -377,8 +385,8 @@ namespace AshenMenu.EditorTools
                 list.items.Add(item);
                 y -= rowH;
             }
-            y -= 28f;
-            foreach (var (id, label) in new[] { ("apply", "Apply Changes"), ("defaults", "Restore Default Settings"), ("return", "Return") })
+            y -= rowH * 0.5f;
+            foreach (var (id, label) in new[] { ("apply", "Применить изменения"), ("defaults", "Сбросить настройки"), ("return", "Вернуться") })
             {
                 var item = MakeSettingRow(listGo.transform, id, label, SettingValueView.Mode.None);
                 Place(R(item), Top, Center, new Vector2(0f, y), new Vector2(1040f, rowH));
@@ -500,17 +508,17 @@ namespace AshenMenu.EditorTools
             var orn = Img(go.transform, "Corner Ornament", S("Ornaments/Ornament_Choirs.png"), A_(OrnamentGrey, 0.7f));
             Place(orn.rectTransform, BottomLeft, Center, new Vector2(170f, 250f), new Vector2(1000f, 1000f));
 
-            var over = Txt(go.transform, "Over Title", "Settings · Gameplay", fCinzel, 26, TextSoft, TextAnchor.MiddleCenter);
+            var over = Txt(go.transform, "Over Title", "Настройки · Игра", fCinzel, 26, TextSoft, TextAnchor.MiddleCenter);
             Place(over.rectTransform, Top, Center, new Vector2(0f, -56f), new Vector2(900f, 40f));
-            var header = Txt(go.transform, "Header", "Controls", fCinzelSB, 60, LogoInk, TextAnchor.MiddleCenter);
+            var header = Txt(go.transform, "Header", "Управление", fCinzelSB, 60, LogoInk, TextAnchor.MiddleCenter);
             Place(header.rectTransform, Top, Center, new Vector2(0f, -110f), new Vector2(900f, 76f));
             var div = Img(go.transform, "Divider", S("Lines/Divider.png"), A_(TextSoft, 0.85f));
             Place(div.rectTransform, Top, Center, new Vector2(0f, -160f), new Vector2(620f, 28f));
 
-            var listGo = Node("Back", go.transform);
+            var listGo = Node("Назад", go.transform);
             Place(R(listGo), TopLeft, TopLeft, new Vector2(0f, -90f), new Vector2(500f, 60f));
             backList = listGo.AddComponent<MenuList>();
-            var back = MakeCentredItem(listGo.transform, "back", "Back", 32, TextDark, TextSelected, LogoRed);
+            var back = MakeCentredItem(listGo.transform, "back", "Назад", 32, TextDark, TextSelected, LogoRed);
             Place(R(back), TopLeft, Center, new Vector2(220f, -20f), new Vector2(260f, 44f));
             backList.items.Add(back);
 
@@ -520,7 +528,7 @@ namespace AshenMenu.EditorTools
             Vector2 P(float x, float y) => new Vector2(x - 800f, 350f - y);
             var keys = new[]
             {
-                new KeyCap("Esc", 149, 279, true), new KeyCap("1", 236, 279, false), new KeyCap("2", 294, 279, false), new KeyCap("3", 352, 279, false), new KeyCap("4", 410, 279, false), new KeyCap("5", 468, 279, false), new KeyCap("6", 526, 279, false), new KeyCap("7", 584, 279, false), new KeyCap("8", 642, 279, false), new KeyCap("9", 700, 279, false), new KeyCap("0", 758, 279, false), new KeyCap("-", 816, 279, false), new KeyCap("=", 874, 279, false), new KeyCap("Back", 946, 279, false),
+                new KeyCap("Esc", 149, 279, true), new KeyCap("1", 236, 279, false), new KeyCap("2", 294, 279, false), new KeyCap("3", 352, 279, false), new KeyCap("4", 410, 279, false), new KeyCap("5", 468, 279, false), new KeyCap("6", 526, 279, false), new KeyCap("7", 584, 279, false), new KeyCap("8", 642, 279, false), new KeyCap("9", 700, 279, false), new KeyCap("0", 758, 279, false), new KeyCap("-", 816, 279, false), new KeyCap("=", 874, 279, false), new KeyCap("Назад", 946, 279, false),
                 new KeyCap("Tab", 164, 337, true), new KeyCap("Q", 236, 337, true), new KeyCap("W", 294, 337, true), new KeyCap("E", 352, 337, true), new KeyCap("R", 410, 337, false), new KeyCap("T", 468, 337, false), new KeyCap("Y", 526, 337, false), new KeyCap("U", 584, 337, false), new KeyCap("I", 642, 337, false), new KeyCap("O", 700, 337, false), new KeyCap("P", 758, 337, false), new KeyCap("[", 816, 337, false), new KeyCap("]", 874, 337, false), new KeyCap("\\", 932, 337, false),
                 new KeyCap("Caps", 171, 395, false), new KeyCap("A", 250, 395, true), new KeyCap("S", 308, 395, true), new KeyCap("D", 366, 395, true), new KeyCap("F", 424, 395, true), new KeyCap("G", 482, 395, false), new KeyCap("H", 540, 395, false), new KeyCap("J", 598, 395, false), new KeyCap("K", 656, 395, false), new KeyCap("L", 714, 395, false), new KeyCap(";", 772, 395, false), new KeyCap("'", 830, 395, false), new KeyCap("Enter", 910, 395, false),
                 new KeyCap("Shift", 185, 453, true), new KeyCap("Z", 280, 453, false), new KeyCap("X", 338, 453, false), new KeyCap("C", 396, 453, false), new KeyCap("V", 454, 453, false), new KeyCap("B", 512, 453, false), new KeyCap("N", 570, 453, false), new KeyCap("M", 628, 453, false), new KeyCap(",", 686, 453, false), new KeyCap(".", 744, 453, false), new KeyCap("/", 802, 453, false), new KeyCap("Shift", 867, 453, true),
@@ -534,15 +542,15 @@ namespace AshenMenu.EditorTools
             }
             var callouts = new[]
             {
-                new Callout("General Movement", "W / A / S / D", 260, 105, true),
-                new Callout("Interact · Pick Up", "E", 520, 105, true),
-                new Callout("Journal", "Tab", 60, 150, true),
-                new Callout("Sprint · Jump", "Shift · Space", 330, 610, false),
-                new Callout("Lantern", "F — light / extinguish", 760, 610, false),
-                new Callout("Prayer of Ash", "Q — offer a relic", 40, 610, false),
-                new Callout("Pause", "Esc", 40, 40, true),
-                new Callout("Aim · Focus", "Right Mouse", 1450, 120, true),
-                new Callout("Strike", "Left Mouse", 1150, 120, true),
+                new Callout("Движение", "W / A / S / D", 260, 105, true),
+                new Callout("Взаимодействие", "E", 520, 105, true),
+                new Callout("Журнал", "Tab", 60, 150, true),
+                new Callout("Бег · Прыжок", "Shift · Space", 330, 610, false),
+                new Callout("Фонарь", "F — зажечь / погасить", 760, 610, false),
+                new Callout("Молитва пепла", "Q — принести реликвию", 40, 610, false),
+                new Callout("Пауза", "Esc", 40, 40, true),
+                new Callout("Прицел · Фокус", "Правая кнопка мыши", 1450, 120, true),
+                new Callout("Удар", "Левая кнопка мыши", 1150, 120, true),
             };
             var calloutRoot = Node("Callouts", diagram.transform); Stretch(R(calloutRoot));
             foreach (var c in callouts)
@@ -554,6 +562,49 @@ namespace AshenMenu.EditorTools
                 var s = Txt(calloutRoot.transform, "Callout " + c.title + " (keys)", c.sub, fFellI, 21, TextDark, TextAnchor.MiddleLeft);
                 Place(s.rectTransform, Center, Left, P(c.x, sy), new Vector2(320f, 26f));
             }
+
+            // Геймпад в том же стиле: контур тушью, задействованные кнопки залиты, сноски с пунктиром.
+            // Подписи кнопок меняет ControlsDiagram под Xbox / PlayStation / Nintendo
+            // Силуэты настоящих геймпадов (Xbox Series, DualSense, Switch 2 Pro — Kenney, CC0), перерисованные тушью
+            var pad = Img(go.transform, "Gamepad", S("Controls/Gamepad_Xbox.png"), Color.white);
+            Place(pad.rectTransform, Center, Center, new Vector2(0f, -20f), new Vector2(1600f, 700f));
+            var padCallouts = new[]
+            {
+                new Callout("Блок", "LB", 230, 70, true),
+                new Callout("Пауза", "Menu", 640, 70, true),
+                new Callout("Сильный удар", "RT", 1160, 40, true),
+                new Callout("Лёгкий удар", "RB", 1300, 115, true),
+                new Callout("Прыжок", "Y", 1300, 200, true),
+                new Callout("Перекат", "B", 1300, 290, true),
+                new Callout("Расходник", "X", 1300, 380, true),
+                new Callout("Взаимодействие", "A", 1300, 520, false),
+                new Callout("Движение", "Левый стик", 40, 290, true),
+                new Callout("Смена оружия и предметов", "Крестовина ← → ↓", 40, 610, false),
+                new Callout("Камера · Захват цели", "Правый стик · нажатие", 820, 610, false),
+            };
+            var labels = new Text[padCallouts.Length];
+            for (int i = 0; i < padCallouts.Length; i++)
+            {
+                var c = padCallouts[i];
+                float ty = c.above ? c.y - 4f : c.y + 10f;
+                float sy = c.above ? c.y + 16f : c.y + 32f;
+                var t = Txt(pad.transform, "Callout " + c.title, c.title, fCinzelSB, 19, LogoRed, TextAnchor.MiddleLeft);
+                Place(t.rectTransform, Center, Left, P(c.x, ty), new Vector2(320f, 26f));
+                labels[i] = Txt(pad.transform, "Callout " + c.title + " (button)", c.sub, fFellI, 21, TextDark, TextAnchor.MiddleLeft);
+                Place(labels[i].rectTransform, Center, Left, P(c.x, sy), new Vector2(320f, 26f));
+            }
+            var switcher = go.AddComponent<ControlsDiagram>();
+            switcher.keyboardDiagram = diagram.gameObject;
+            switcher.gamepadDiagram = pad.gameObject;
+            switcher.gamepadImage = pad;
+            switcher.xboxSprite = S("Controls/Gamepad_Xbox.png");
+            switcher.playStationSprite = S("Controls/Gamepad_PlayStation.png");
+            switcher.nintendoSprite = S("Controls/Gamepad_Nintendo.png");
+            switcher.buttonLabels = labels;
+            switcher.xbox = new[] { "LB", "Menu", "RT", "RB", "Y", "B", "X", "A", "Левый стик", "Крестовина ← → ↓", "Правый стик · нажатие" };
+            switcher.playStation = new[] { "L1", "Options", "R2", "R1", "Треугольник", "Круг", "Квадрат", "Крест", "Левый стик", "Крестовина ← → ↓", "Правый стик · нажатие" };
+            switcher.nintendo = new[] { "L", "+", "ZR", "R", "X", "A", "Y", "B", "Левый стик", "Крестовина ← → ↓", "Правый стик · нажатие" };
+            pad.gameObject.SetActive(false);
             return panel;
         }
 
@@ -564,7 +615,7 @@ namespace AshenMenu.EditorTools
             var panel = Panel(go, Vector2.zero, false, 0.5f, 0.35f);
             var bg = Img(go.transform, "Black", S("Misc/White.png"), Color.black, true);
             Stretch(bg.rectTransform);
-            var instr = Txt(go.transform, "Instruction", "Adjust until only the right image is visible.", fGaraB, 34, Ivory, TextAnchor.MiddleLeft, true);
+            var instr = Txt(go.transform, "Instruction", "Настройте яркость так, чтобы была видна только правая картинка.", fGaraB, 34, Ivory, TextAnchor.MiddleLeft, true);
             Place(instr.rectTransform, TopLeft, Left, new Vector2(258f, -173f), new Vector2(1200f, 50f));
             foreach (var (name, sprite, x) in new[] { ("Dark Crest", "Calibration/Crest_Dark.png", -300f), ("Light Crest", "Calibration/Crest_Light.png", 300f) })
             {
@@ -575,7 +626,7 @@ namespace AshenMenu.EditorTools
             }
             gauge = MakeValueView(go.transform, SettingValueView.Mode.Gauge, Ivory, new Vector2(40f, -372f), false);
             gauge.transform.localScale = new Vector3(1.15f, 1.15f, 1f);
-            var hint = Txt(go.transform, "Hint", "Enter / Esc  —  return", fFellI, 24, A_(Ivory, 0.55f), TextAnchor.MiddleCenter);
+            var hint = Txt(go.transform, "Hint", "Enter / Esc  —  назад", fFellI, 24, A_(Ivory, 0.55f), TextAnchor.MiddleCenter);
             Place(hint.rectTransform, Bottom, Center, new Vector2(0f, 120f), new Vector2(800f, 34f));
             return panel;
         }
@@ -628,7 +679,7 @@ namespace AshenMenu.EditorTools
             list.introSlide = 0f;
             for (int i = 0; i < 3; i++)
             {
-                var item = MakeCentredItem(optGo.transform, "option" + (i + 1), "Yes", 32, new Color(1f, 1f, 1f, 0.78f), Color.white, Color.white);
+                var item = MakeCentredItem(optGo.transform, "option" + (i + 1), "Да", 32, new Color(1f, 1f, 1f, 0.78f), Color.white, Color.white);
                 Place(R(item), Center, Center, new Vector2((i - 1) * 230f, 0f), new Vector2(220f, 46f));
                 list.items.Add(item);
             }
@@ -678,7 +729,7 @@ namespace AshenMenu.EditorTools
             ls.bobAmplitude = 0f;
             ls.swayDegrees = 0f;
 
-            var label = Txt(go.transform, "Now Loading", "Now  Loading", fCinzelSB, 28, TextDark, TextAnchor.MiddleRight);
+            var label = Txt(go.transform, "Now Loading", "Загрузка", fCinzelSB, 28, TextDark, TextAnchor.MiddleRight);
             Place(label.rectTransform, BottomRight, Right, new Vector2(-109f, 56f), new Vector2(500f, 40f));
             ls.loadingLabel = label;
             return ls;

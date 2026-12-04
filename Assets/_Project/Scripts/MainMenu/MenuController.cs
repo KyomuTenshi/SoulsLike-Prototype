@@ -118,20 +118,20 @@ namespace AshenMenu
 
         void BindMainList()
         {
-            Bind(mainList, "new", "Begin a new journey from the first page.", OnNewGame);
-            Bind(mainList, "load", "Continue a journey recorded in one of the save files.", OnLoadGame);
-            Bind(mainList, "options", "Adjust graphics, sound and gameplay settings.", () => StartCoroutine(SwapLists(mainList, optionsList, State.Options, "Settings")));
-            Bind(mainList, "exit", "Close the book and leave this world.", () => StartCoroutine(ExitGame()));
+            Bind(mainList, "new", "Начать новое путешествие с первой страницы.", OnNewGame);
+            Bind(mainList, "load", "Продолжить путешествие из одного из сохранений.", OnLoadGame);
+            Bind(mainList, "options", "Настройки графики, звука и игры.", () => StartCoroutine(SwapLists(mainList, optionsList, State.Options, "Settings")));
+            Bind(mainList, "exit", "Закрыть книгу и покинуть этот мир.", () => StartCoroutine(ExitGame()));
             mainList.SelectionChanged += item => hintBar.SetDescription(item != null ? item.description : null);
             mainList.onCancel = () => { if (showPressAnyButton) StartCoroutine(BackToTitle()); };
         }
 
         void BindOptionsList()
         {
-            Bind(optionsList, "graphics", "Adjust brightness, resolution and image quality.", () => OpenSettings(graphicsSheet));
-            Bind(optionsList, "sound", "Adjust the volume of music and sound effects.", () => OpenSettings(soundSheet));
-            Bind(optionsList, "gameplay", "Adjust camera sensitivity and review the controls.", () => OpenSettings(gameplaySheet));
-            Bind(optionsList, "return", "Return to the title menu.", () => StartCoroutine(SwapLists(optionsList, mainList, State.Main, null)));
+            Bind(optionsList, "graphics", "Яркость, разрешение и качество изображения.", () => OpenSettings(graphicsSheet));
+            Bind(optionsList, "sound", "Громкость музыки и звуковых эффектов.", () => OpenSettings(soundSheet));
+            Bind(optionsList, "gameplay", "Чувствительность камеры и схема управления.", () => OpenSettings(gameplaySheet));
+            Bind(optionsList, "return", "Вернуться на титульный экран.", () => StartCoroutine(SwapLists(optionsList, mainList, State.Main, null)));
             optionsList.SelectionChanged += item => hintBar.SetDescription(item != null ? item.description : null);
             optionsList.onCancel = () => { MenuAudio.Play(Sfx.Back); StartCoroutine(SwapLists(optionsList, mainList, State.Main, null)); };
         }
@@ -266,7 +266,7 @@ namespace AshenMenu
             if (!SaveSystem.HasAnySave())
             {
                 dimmer.Show();
-                dialog.Open("No game data could be found in the journal.", new[] { "Return" }, _ => ReturnFromDialog(mainList));
+                dialog.Open("В журнале не найдено сохранений.", new[] { "Вернуться" }, _ => ReturnFromDialog(mainList));
                 return;
             }
             StartCoroutine(OpenJournal(() =>
@@ -367,7 +367,7 @@ namespace AshenMenu
             sheet.panel.Show();
             Show(descriptionPanel, 0.15f);
             hintBar.SetPrompts(HintBar.PromptSet.Adjust);
-            hintBar.SetDescription(sheet.category + " settings");
+            hintBar.SetDescription(CategoryLabel(sheet.category));
             sheet.list.ClearSelection();
             sheet.list.Intro(0.1f);
             sheet.list.Activate(0);
@@ -382,7 +382,7 @@ namespace AshenMenu
             if (!working.SameAs(GameSettings.Current))
             {
                 activeSheet.list.Deactivate();
-                dialog.Open("Apply the changes you have made?", new[] { "Apply", "Discard" }, choice =>
+                dialog.Open("Применить внесённые изменения?", new[] { "Применить", "Отменить" }, choice =>
                 {
                     if (choice == 0) { GameSettings.Commit(working); activeSheet.stamp.Play(); }
                     else { working = GameSettings.Current.Clone(); GameSettings.Preview(GameSettings.Current); }
@@ -425,7 +425,7 @@ namespace AshenMenu
                 switch (item.id)
                 {
                     case "apply":
-                        item.description = "Apply and record the changes made on this page.";
+                        item.description = "Применить и записать изменения на этой странице.";
                         item.onSubmit = () =>
                         {
                             GameSettings.Commit(working);
@@ -434,12 +434,12 @@ namespace AshenMenu
                         };
                         break;
                     case "defaults":
-                        item.description = "Restore the default settings for this page.";
+                        item.description = "Сбросить настройки этой страницы.";
                         item.onSubmit = () =>
                         {
                             MenuAudio.Play(Sfx.Confirm, 0.6f);
                             sheet.list.Deactivate();
-                            dialog.Open("Restore the default settings for this page?", new[] { "Yes", "No" }, choice =>
+                            dialog.Open("Сбросить настройки этой страницы?", new[] { "Да", "Нет" }, choice =>
                             {
                                 if (choice == 0) { RestoreDefaults(sheet.category); RefreshAll(sheet); GameSettings.Preview(working); }
                                 sheet.list.Activate();
@@ -447,7 +447,7 @@ namespace AshenMenu
                         };
                         break;
                     case "return":
-                        item.description = "Return to the options menu.";
+                        item.description = "Вернуться в меню настроек.";
                         item.onSubmit = CloseSettings;
                         break;
                 }
@@ -462,6 +462,8 @@ namespace AshenMenu
                 case SettingsCategory.Graphics:
                     working.brightness = d.brightness; working.resolutionIndex = d.resolutionIndex;
                     working.fullscreen = d.fullscreen; working.qualityIndex = d.qualityIndex; working.vSync = d.vSync;
+                    working.fpsLimit = d.fpsLimit; working.shadowQuality = d.shadowQuality; working.antiAliasing = d.antiAliasing;
+                    working.renderScale = d.renderScale; working.textureQuality = d.textureQuality; working.grassQuality = d.grassQuality;
                     break;
                 case SettingsCategory.Sound:
                     working.masterVolume = d.masterVolume; working.musicVolume = d.musicVolume; working.effectsVolume = d.effectsVolume;
@@ -486,38 +488,48 @@ namespace AshenMenu
         void BindGraphics()
         {
             var s = graphicsSheet;
-            Row(s, "brightness", "Adjust screen brightness. Confirm to open the calibration chart.",
+            Row(s, "brightness", "Яркость экрана. Нажмите, чтобы открыть калибровочную таблицу.",
                 d => working.brightness = Mathf.Clamp(Mathf.Round((working.brightness + d * 0.1f) * 10f) / 10f, 0.5f, 1.5f),
                 i => working.brightness = 0.5f + (i + 1) * 0.1f,
                 OpenCalibration);
-            Row(s, "resolution", "Select the screen resolution. Applied when changes are recorded.",
+            Row(s, "resolution", "Разрешение экрана. Применяется после записи изменений.",
                 d => working.resolutionIndex = Mathf.Clamp(working.resolutionIndex + d, 0, GameSettings.AvailableResolutions.Count - 1));
-            Row(s, "fullscreen", "Play in full screen or in a window.", d => working.fullscreen = !working.fullscreen);
-            Row(s, "quality", "Select the overall quality of shadows, textures and effects.",
+            Row(s, "fullscreen", "Полноэкранный режим или окно.", d => working.fullscreen = !working.fullscreen);
+            Row(s, "quality", "Общее качество теней, текстур и эффектов.",
                 d => working.qualityIndex = Mathf.Clamp(working.qualityIndex + d, 0, QualitySettings.names.Length - 1));
-            Row(s, "vsync", "Synchronise frames with the display to prevent tearing.", d => working.vSync = !working.vSync);
+            Row(s, "vsync", "Синхронизация кадров с экраном против разрывов.", d => working.vSync = !working.vSync);
+            Row(s, "fps", "Предел частоты кадров, когда вертикальная синхронизация выключена.",
+                d => working.fpsLimit = Mathf.Clamp(working.fpsLimit + d, 0, GraphicsApplier.FpsOptions.Length - 1));
+            Row(s, "shadows", "Качество и дальность теней.", d => working.shadowQuality = Mathf.Clamp(working.shadowQuality + d, 0, 3));
+            Row(s, "antialiasing", "Сглаживание краёв: FXAA быстрее, SMAA чище.", d => working.antiAliasing = Mathf.Clamp(working.antiAliasing + d, 0, 2));
+            Row(s, "renderscale", "Ниже 100% — больше кадров, картинка мягче.",
+                d => working.renderScale = Mathf.Clamp(Mathf.Round((working.renderScale + d * 0.1f) * 10f) / 10f, 0.5f, 1f));
+            // В меню «вправо» — лучше, поэтому индекс текстур (0 = полное) идёт в обратную сторону
+            Row(s, "textures", "Разрешение текстур. Меньше — экономит видеопамять.", d => working.textureQuality = Mathf.Clamp(working.textureQuality - d, 0, 2));
+            Row(s, "grass", "Как далеко видна трава и цветы.", d => working.grassQuality = Mathf.Clamp(working.grassQuality + d, 0, 2));
             WireSheet(s);
         }
 
         void BindSound()
         {
             var s = soundSheet;
-            Row(s, "master", "Adjust the overall volume.", d => working.masterVolume = Step01(working.masterVolume, d), i => working.masterVolume = (i + 1) / 10f);
-            Row(s, "music", "Adjust the volume of background music.", d => working.musicVolume = Step01(working.musicVolume, d), i => working.musicVolume = (i + 1) / 10f);
-            Row(s, "effects", "Adjust the volume of sound effects.", d => working.effectsVolume = Step01(working.effectsVolume, d), i => working.effectsVolume = (i + 1) / 10f);
+            Row(s, "master", "Общая громкость.", d => working.masterVolume = Step01(working.masterVolume, d), i => working.masterVolume = (i + 1) / 10f);
+            Row(s, "music", "Громкость фоновой музыки.", d => working.musicVolume = Step01(working.musicVolume, d), i => working.musicVolume = (i + 1) / 10f);
+            Row(s, "effects", "Громкость звуковых эффектов.", d => working.effectsVolume = Step01(working.effectsVolume, d), i => working.effectsVolume = (i + 1) / 10f);
             WireSheet(s);
         }
 
         void BindGameplay()
         {
             var s = gameplaySheet;
-            Row(s, "sensitivity", "Adjust how quickly the camera responds to the controller and mouse.",
+            Row(s, "sensitivity", "Скорость реакции камеры на мышь и геймпад.",
                 d => working.sensitivity = Mathf.Clamp(working.sensitivity + d, 1, 10), i => working.sensitivity = i + 1);
-            Row(s, "invert", "Invert vertical camera movement.", d => working.invertY = !working.invertY);
+            Row(s, "invert", "Инвертировать вертикальное движение камеры.", d => working.invertY = !working.invertY);
+            Row(s, "language", "Язык интерфейса и текста.", d => working.language = (working.language + 2 + d) % 2);
             var controls = s.list.Find("controls");
             if (controls != null)
             {
-                controls.description = "Review the keyboard and mouse controls.";
+                controls.description = "Схема управления клавиатурой и мышью.";
                 controls.onSubmit = () => { MenuAudio.Play(Sfx.Confirm, 0.6f); OpenControls(); };
             }
             WireSheet(s);
@@ -538,14 +550,21 @@ namespace AshenMenu
             {
                 case "brightness": v.SetGauge(Mathf.RoundToInt((working.brightness - 0.5f) * 10f), working.brightness.ToString("0.0")); break;
                 case "resolution": v.SetText(GameSettings.ResolutionLabel(working.resolutionIndex)); break;
-                case "fullscreen": v.SetText(working.fullscreen ? "Full Screen" : "Windowed"); break;
+                case "fullscreen": v.SetText(working.fullscreen ? "Полный экран" : "В окне"); break;
                 case "quality": v.SetText(GameSettings.QualityLabel(working.qualityIndex)); break;
-                case "vsync": v.SetText(working.vSync ? "On" : "Off"); break;
+                case "vsync": v.SetText(working.vSync ? "Вкл" : "Выкл"); break;
                 case "master": v.SetGauge(Mathf.RoundToInt(working.masterVolume * 10f), Mathf.RoundToInt(working.masterVolume * 100f) + "%"); break;
                 case "music": v.SetGauge(Mathf.RoundToInt(working.musicVolume * 10f), Mathf.RoundToInt(working.musicVolume * 100f) + "%"); break;
                 case "effects": v.SetGauge(Mathf.RoundToInt(working.effectsVolume * 10f), Mathf.RoundToInt(working.effectsVolume * 100f) + "%"); break;
                 case "sensitivity": v.SetGauge(working.sensitivity, working.sensitivity.ToString()); break;
-                case "invert": v.SetText(working.invertY ? "Inverted" : "Normal"); break;
+                case "invert": v.SetText(working.invertY ? "Инвертирована" : "Обычная"); break;
+                case "fps": int fps = GraphicsApplier.FpsOptions[working.fpsLimit]; v.SetText(fps < 0 ? "Без ограничений" : fps.ToString()); break;
+                case "shadows": v.SetText(new[] { "Выкл", "Низкие", "Средние", "Высокие" }[working.shadowQuality]); break;
+                case "antialiasing": v.SetText(new[] { "Выкл", "FXAA", "SMAA" }[working.antiAliasing]); break;
+                case "renderscale": v.SetText(Mathf.RoundToInt(working.renderScale * 100f) + "%"); break;
+                case "textures": v.SetText(new[] { "Полное", "Половина", "Четверть" }[working.textureQuality]); break;
+                case "grass": v.SetText(new[] { "Низкая", "Средняя", "Высокая" }[working.grassQuality]); break;
+                case "language": v.SetText(Loc.LanguageName(working.language)); break;
             }
         }
 
@@ -577,7 +596,7 @@ namespace AshenMenu
             Hide(descriptionPanel);
             controlsScreen.Show();
             hintBar.SetPrompts(HintBar.PromptSet.Back);
-            hintBar.SetDescription("Controls");
+            hintBar.SetDescription("Управление");
             controlsList.Activate(0);
             MenuAudio.Play(Sfx.PageTurn);
             state = State.Controls;
@@ -591,7 +610,7 @@ namespace AshenMenu
             activeSheet.panel.Show();
             Show(descriptionPanel);
             hintBar.SetPrompts(HintBar.PromptSet.Adjust);
-            hintBar.SetDescription(activeSheet.category + " settings");
+            hintBar.SetDescription(CategoryLabel(activeSheet.category));
             activeSheet.list.Activate();
             descriptionNote.SetText(activeSheet.list.Current != null ? activeSheet.list.Current.description : string.Empty, true);
             state = State.Settings;
@@ -605,7 +624,7 @@ namespace AshenMenu
             Hide(descriptionPanel);
             calibrationScreen.Show();
             hintBar.SetPrompts(HintBar.PromptSet.Adjust);
-            hintBar.SetDescription("Brightness");
+            hintBar.SetDescription("Яркость");
             RefreshCalibration();
             if (calibrationGauge != null) calibrationGauge.SetSelected(true);
             state = State.Calibration;
@@ -630,7 +649,7 @@ namespace AshenMenu
                 Show(descriptionPanel);
                 RefreshAll(activeSheet);
                 hintBar.SetPrompts(HintBar.PromptSet.Adjust);
-                hintBar.SetDescription(activeSheet.category + " settings");
+                hintBar.SetDescription(CategoryLabel(activeSheet.category));
                 activeSheet.list.Activate();
                 descriptionNote.SetText(activeSheet.list.Current != null ? activeSheet.list.Current.description : string.Empty, true);
                 state = State.Settings;
@@ -644,5 +663,15 @@ namespace AshenMenu
             var row = graphicsSheet.list.Find("brightness");
             if (row != null) RefreshRow(row);
         }
-    }
+    
+        static string CategoryLabel(SettingsCategory category)
+        {
+            switch (category)
+            {
+                case SettingsCategory.Graphics: return "Настройки графики";
+                case SettingsCategory.Sound: return "Настройки звука";
+                default: return "Настройки игры";
+            }
+        }
+}
 }
