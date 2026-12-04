@@ -4,6 +4,10 @@ using UnityEngine.InputSystem;
 namespace SG {
     public class InputHandler : MonoBehaviour
     {
+        // Пока идёт разговор с NPC, игрок стоит: ввод движения, камеры и действий не обрабатывается
+        // (кнопку взаимодействия a_Input читает окно диалога)
+        public static bool DialogueLock;
+
         public float horizontal;
         public float vertical;
         public float moveAmount;
@@ -126,6 +130,12 @@ namespace SG {
 
         public void TickInput(float delta)
         {
+            if (DialogueLock)
+            {
+                ClearForDialogue();
+                return;
+            }
+
             HandleMoveInput(delta);
             HandleRollInput(delta);
 
@@ -304,6 +314,20 @@ namespace SG {
             {
                 playerManager.isBlocking = false;
             }
+        }
+
+        void ClearForDialogue()
+        {
+            horizontal = vertical = moveAmount = 0f;
+            mouseX = mouseY = 0f;
+            b_input = tap_rb_Input = tap_rt_Input = hold_rt_Input = false;
+            jump_Input = inventory_Input = lockOnInput = false;
+            right_Stick_Right_Input = right_Stick_Left_Input = false;
+            d_Pad_Left = d_Pad_Down = d_Pad_Right = x_Input = lb_Input = false;
+            rollFlag = sprintFlag = false;
+            rollInputTimer = 0f;
+            input_Has_Been_Qued = qued_RB_Input = false;
+            playerManager.isBlocking = false;
         }
 
         // X (кнопка X / West): использовать расходник из нижней ячейки

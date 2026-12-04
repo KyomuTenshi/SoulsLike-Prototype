@@ -109,7 +109,16 @@ namespace SG {
             playerLocomotion.HandleRollingAndSprinting(delta);
             playerLocomotion.HandleJumping();
             playerLocomotion.HandleRotation(delta);
-            CheckForInteractableObject();
+            // Во время разговора с NPC подсказку «Говорить» не показываем и взаимодействия не проверяем
+            if (InputHandler.DialogueLock)
+            {
+                if (interactableUIGameObject != null)
+                    interactableUIGameObject.SetActive(false);
+            }
+            else
+            {
+                CheckForInteractableObject();
+            }
         }
 
         // В туториале флаги рук перестают читаться из аниматора. Здесь аниматор по-прежнему их хранит:
