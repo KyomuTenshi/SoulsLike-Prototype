@@ -1,139 +1,350 @@
+using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace AshenMenu
 {
     /// <summary>
-    /// Placeholder first scene reached by New Game / Load Game. A journal page writes itself line by line;
-    /// then the player can record the game into a save file (the same save page as the menu, in Save mode)
-    /// or return to the title. Play time keeps counting and is stored with the save.
-    /// Replace this scene with your real first level and set its name on the MenuController.
+    /// Пролог — катсцена из анимированных иллюстраций с текстом в духе визуальной новеллы.
+    /// Каждый кадр: картинка (или чёрный экран) с медленным движением камеры, текст печатается по буквам.
+    /// Enter / пробел / клик — допечатать или дальше, Esc — пропустить пролог. После титра загружается игра.
+    /// Иллюстрации временные: замените спрайты в списке кадров на объекте Prologue.
     /// </summary>
     public class PrologueController : MonoBehaviour
     {
+        public enum Motion { Static, ZoomIn, ZoomOut, PanLeft, PanRight }
+
+        [Serializable]
+        public class Shot
+        {
+            [Tooltip("Пусто — чёрный экран")]
+            public Sprite image;
+            [TextArea(2, 6)] public string text;
+            public Motion motion = Motion.ZoomIn;
+            [Tooltip("Сколько секунд кадр держится без нажатия, если текста нет (или после текста)")]
+            public float hold = 3f;
+            [Tooltip("Короткая вспышка картинки, почти незаметная; ввод не ждёт")]
+            public bool flash;
+            public bool snow;
+            [Tooltip("Картинка постепенно покрывается инеем")]
+            public bool frost;
+            [Tooltip("В начале кадра обрывается звук и вздрагивает экран (падает кубок)")]
+            public bool silence;
+            [Tooltip("Звук в начале кадра")]
+            public AudioClip sound;
+        }
+
         public string menuScene = "MainMenu";
-        [Tooltip("Scene loaded once the page is written. Leave empty to show the save / title choice instead.")]
         public string nextScene = "TestLocation";
-        public float holdAfterText = 2.5f;
+
+        [Header("Сцена")]
         public CanvasGroup fade;
-        public Text dateLine;
-        public Text[] lines;
-        public Text prompt;
-        public MenuList actions;
-        public ScreenPanel actionsPanel;
-        public JournalPage journal;
-        public SaveSlotSelect slotSelect;
-        public float lineDelay = 1.1f;
+        public RectTransform imageFrame;
+        public Image image;
+        public CanvasGroup imageGroup;
+        public Image frostOverlay;
+        public Text centerText;
+        public Text bottomText;
+        public CanvasGroup bottomBox;
+        public RectTransform snowLayer;
+        public Sprite snowFlake;
+        public CanvasGroup titleGroup;
+        public Text skipHint;
+        public AudioSource sfxSource;
 
-        [TextArea(3, 8)] public string newGameText =
-            "The last bell of Saint Vael fell silent at dusk.\n" +
-            "I found the book beneath the altar, its pages blank,\n" +
-            "and a sword someone had left standing in the ash.\n" +
-            "I think it was waiting for me.";
+        [Header("Темп")]
+        public float charsPerSecond = 32f;
+        public float crossFade = 1.2f;
+        public float readTimePerChar = 0.045f;
 
-        [TextArea(3, 8)] public string continueText =
-            "I have returned to the broken bridge again.\n" +
-            "The ash still falls; the pages still remember.\n" +
-            "Whatever I wrote yesterday has quietly changed.\n" +
-            "I will keep writing until the book lets me go.";
+        public Shot[] shots = Array.Empty<Shot>();
 
-        bool ready;
-        bool saving;
         bool leaving;
+        bool advance;
+        Coroutine motionRoutine;
+        RectTransform[] flakes;
+        Vector2[] flakeVelocity;
+        float snowAlpha, snowTarget;
+        CanvasGroup snowGroup;
 
         IEnumerator Start()
         {
             SaveSystem.EnsureSession(SceneManager.GetActiveScene().name);
-            var rec = SaveSystem.Current;
-            string[] text = (SaveSystem.ContinuedSession ? continueText : newGameText).Split('\n');
-            if (dateLine != null)
-                dateLine.text = (SaveSystem.ContinuedSession ? "The journal, continued" : "The first page") + "  ·  " + rec.difficulty;
-            foreach (var l in lines) if (l != null) { var c = l.color; c.a = 0f; l.color = c; }
-            if (actionsPanel != null) actionsPanel.Hide(true);
-            if (actions != null)
+
+            // «Загрузить игру» пролог не показывает
+            if (SaveSystem.ContinuedSession)
             {
-                var save = actions.Find("save");
-                if (save != null) save.onSubmit = () => { MenuAudio.Play(Sfx.Confirm, 0.7f); OpenSave(); };
-                var leave = actions.Find("title");
-                if (leave != null) leave.onSubmit = () => { MenuAudio.Play(Sfx.Back); StartCoroutine(Leave()); };
-                actions.onCancel = () => { MenuAudio.Play(Sfx.Back); StartCoroutine(Leave()); };
-            }
-            if (fade != null) { fade.alpha = 1f; yield return Tween.Run(1.8f, k => fade.alpha = 1f - k, Tween.EaseInOutSine); }
-            for (int i = 0; i < lines.Length; i++)
-            {
-                if (lines[i] == null) continue;
-                lines[i].text = i < text.Length ? text[i] : string.Empty;
-                var t = lines[i];
-                var rt = t.rectTransform; var basePos = rt.anchoredPosition;
-                StartCoroutine(Tween.Run(1.4f, k =>
-                {
-                    var c = t.color; c.a = k; t.color = c;
-                    rt.anchoredPosition = basePos + new Vector2((1f - k) * -14f, 0f);
-                }));
-                yield return Tween.Wait(lineDelay);
-            }
-            if (!string.IsNullOrEmpty(nextScene) && Application.CanStreamedLevelBeLoaded(nextScene))
-            {
-                // hold the finished page for a moment (any confirm skips), then go straight into the game
-                for (float t = 0f; t < holdAfterText && !MenuInput.Submit; t += Time.unscaledDeltaTime) yield return null;
-                SaveSystem.Current.scene = nextScene; // Load Game resumes in the game, not on this page
-                yield return Leave(nextScene);
+                if (fade != null) fade.alpha = 1f;
+                yield return Leave(GameScene());
                 yield break;
             }
-            if (actionsPanel != null) actionsPanel.Show();
-            if (actions != null) { actions.Intro(0.1f); actions.Activate(0); }
-            ready = true;
+
+            if (fade != null) fade.alpha = 1f;
+            if (imageGroup != null) imageGroup.alpha = 0f;
+            if (bottomBox != null) bottomBox.alpha = 0f;
+            if (titleGroup != null) titleGroup.alpha = 0f;
+            if (frostOverlay != null) SetAlpha(frostOverlay, 0f);
+            SetText(centerText, "");
+            SetText(bottomText, "");
+            BuildSnow();
+
+            if (fade != null) yield return Tween.Run(1.2f, k => fade.alpha = 1f - k, Tween.EaseInOutSine);
+
+            foreach (Shot shot in shots)
+            {
+                if (leaving) yield break;
+                yield return PlayShot(shot);
+            }
+
+            yield return Title();
+            SaveSystem.Current.scene = GameScene();
+            yield return Leave(GameScene());
+        }
+
+        string GameScene() => !string.IsNullOrEmpty(nextScene) && Application.CanStreamedLevelBeLoaded(nextScene) ? nextScene : menuScene;
+
+        IEnumerator PlayShot(Shot shot)
+        {
+            snowTarget = shot.snow ? 1f : 0f;
+
+            if (shot.sound != null && sfxSource != null)
+                sfxSource.PlayOneShot(shot.sound, GameSettings.Current.effectsVolume);
+
+            if (shot.silence)
+            {
+                if (MenuAudio.Instance != null) MenuAudio.Instance.FadeMusic(0f, 0.05f);
+                StartCoroutine(Shake(0.35f, 14f));
+            }
+
+            // Вспышка: кадр мелькает и гаснет, ввод не ждёт
+            if (shot.flash)
+            {
+                ShowImage(shot, instant: true);
+                yield return Tween.Wait(0.12f);
+                imageGroup.alpha = 0f;
+                yield return Tween.Wait(0.35f);
+                yield break;
+            }
+
+            bool hasImage = shot.image != null;
+            yield return SwapImage(shot);
+
+            Text target = hasImage ? bottomText : centerText;
+            if (hasImage && bottomBox != null) StartCoroutine(Tween.Run(0.5f, k => bottomBox.alpha = Mathf.Max(bottomBox.alpha, k)));
+            if (!hasImage && bottomBox != null && bottomBox.alpha > 0f) StartCoroutine(FadeGroup(bottomBox, 0f, 0.4f));
+
+            if (string.IsNullOrEmpty(shot.text))
+            {
+                yield return WaitOrAdvance(shot.hold);
+            }
+            else
+            {
+                yield return Type(target, Loc.T(shot.text));
+                yield return WaitOrAdvance(shot.hold + shot.text.Length * readTimePerChar);
+                yield return FadeText(target, 0.5f);
+            }
+        }
+
+        // ---------- картинка и её движение
+
+        IEnumerator SwapImage(Shot shot)
+        {
+            if (imageGroup.alpha > 0f)
+                yield return FadeGroup(imageGroup, 0f, shot.image != null ? crossFade * 0.5f : crossFade);
+
+            if (shot.image == null)
+                yield break;
+
+            ShowImage(shot, instant: false);
+            yield return FadeGroup(imageGroup, 1f, crossFade);
+        }
+
+        void ShowImage(Shot shot, bool instant)
+        {
+            image.sprite = shot.image;
+            image.preserveAspect = true;
+            if (frostOverlay != null) SetAlpha(frostOverlay, 0f);
+            if (motionRoutine != null) StopCoroutine(motionRoutine);
+            motionRoutine = StartCoroutine(Move(shot));
+            if (instant) imageGroup.alpha = 1f;
+        }
+
+        // Эффект движения: медленный наезд, отъезд или панорама (Кен Бёрнс)
+        IEnumerator Move(Shot shot)
+        {
+            const float duration = 14f;
+            Vector2 from = Vector2.zero, to = Vector2.zero;
+            float s0 = 1.04f, s1 = 1.04f;
+            switch (shot.motion)
+            {
+                case Motion.ZoomIn: s0 = 1.0f; s1 = 1.12f; break;
+                case Motion.ZoomOut: s0 = 1.14f; s1 = 1.02f; break;
+                case Motion.PanLeft: s0 = s1 = 1.1f; from = new Vector2(50f, 0f); to = new Vector2(-50f, 0f); break;
+                case Motion.PanRight: s0 = s1 = 1.1f; from = new Vector2(-50f, 0f); to = new Vector2(50f, 0f); break;
+            }
+            for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
+            {
+                float k = t / duration;
+                imageFrame.localScale = Vector3.one * Mathf.Lerp(s0, s1, k);
+                imageFrame.anchoredPosition = Vector2.Lerp(from, to, k);
+                if (shot.frost && frostOverlay != null)
+                {
+                    SetAlpha(frostOverlay, Mathf.SmoothStep(0f, 0.75f, k * 1.6f));
+                    image.color = Color.Lerp(Color.white, new Color(0.78f, 0.86f, 0.95f), k * 1.4f);
+                }
+                else image.color = Color.white;
+                yield return null;
+            }
+        }
+
+        IEnumerator Shake(float duration, float strength)
+        {
+            RectTransform rt = (RectTransform)imageFrame.parent;
+            Vector2 basePos = rt.anchoredPosition;
+            for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
+            {
+                float f = 1f - t / duration;
+                rt.anchoredPosition = basePos + UnityEngine.Random.insideUnitCircle * strength * f;
+                yield return null;
+            }
+            rt.anchoredPosition = basePos;
+        }
+
+        // ---------- текст
+
+        IEnumerator Type(Text target, string text)
+        {
+            if (target == null) yield break;
+            SetAlpha(target, 1f);
+            advance = false;
+            for (float shown = 0f; shown < text.Length; shown += Time.unscaledDeltaTime * charsPerSecond)
+            {
+                if (leaving) yield break;
+                if (advance) { advance = false; break; }
+                target.text = text.Substring(0, Mathf.Min(text.Length, (int)shown + 1));
+                yield return null;
+            }
+            target.text = text;
+        }
+
+        IEnumerator WaitOrAdvance(float seconds)
+        {
+            advance = false;
+            for (float t = 0f; t < seconds && !leaving; t += Time.unscaledDeltaTime)
+            {
+                if (advance) { advance = false; MenuAudio.Play(Sfx.PageTurn, 0.35f); yield break; }
+                yield return null;
+            }
+        }
+
+        IEnumerator FadeText(Text target, float duration)
+        {
+            if (target == null) yield break;
+            float a0 = target.color.a;
+            yield return Tween.Run(duration, k => SetAlpha(target, Mathf.Lerp(a0, 0f, k)));
+            target.text = "";
+        }
+
+        IEnumerator Title()
+        {
+            snowTarget = 0f;
+            if (imageGroup.alpha > 0f) yield return FadeGroup(imageGroup, 0f, crossFade);
+            if (bottomBox != null) yield return FadeGroup(bottomBox, 0f, 0.4f);
+            yield return Tween.Wait(1.5f);
+            if (titleGroup == null) yield break;
+            yield return FadeGroup(titleGroup, 1f, 2.5f);
+            yield return WaitOrAdvance(4f);
+            yield return FadeGroup(titleGroup, 0f, 1.5f);
+        }
+
+        // ---------- снег поверх кадра
+
+        void BuildSnow()
+        {
+            if (snowLayer == null) return;
+            const int count = 90;
+            flakes = new RectTransform[count];
+            flakeVelocity = new Vector2[count];
+            Rect r = snowLayer.rect;
+            for (int i = 0; i < count; i++)
+            {
+                var go = new GameObject("Flake", typeof(RectTransform), typeof(Image));
+                go.transform.SetParent(snowLayer, false);
+                var img = go.GetComponent<Image>();
+                img.sprite = snowFlake;
+                img.raycastTarget = false;
+                float size = UnityEngine.Random.Range(3f, 9f);
+                var rt = (RectTransform)go.transform;
+                rt.sizeDelta = new Vector2(size, size);
+                rt.anchoredPosition = new Vector2(UnityEngine.Random.Range(r.xMin, r.xMax), UnityEngine.Random.Range(r.yMin, r.yMax));
+                flakes[i] = rt;
+                flakeVelocity[i] = new Vector2(UnityEngine.Random.Range(-18f, 10f), -UnityEngine.Random.Range(30f, 80f) * (size / 6f));
+            }
+            snowGroup = snowLayer.GetComponent<CanvasGroup>();
+            snowGroup.alpha = 0f;
         }
 
         void Update()
         {
             MenuInput.Tick();
             if (!leaving) SaveSystem.Tick(Time.unscaledDeltaTime);
-            if (!ready || leaving) return;
-            if (saving) { slotSelect.HandleInput(); return; }
-            if (actions != null) actions.HandleInput();
-        }
 
-        void OpenSave()
-        {
-            if (slotSelect == null) return;
-            saving = true;
-            actions.Deactivate();
-            slotSelect.Open(SlotMode.Save, SaveSystem.CurrentDifficulty, slot =>
+            if (!leaving)
             {
-                SaveSystem.SaveTo(slot);
-                slotSelect.ShowSaved(slot);
-                StartCoroutine(CloseSaveAfter(1.8f));
-            }, CloseSave);
+                if (MenuInput.Cancel) { MenuInput.Consume(); StartCoroutine(Skip()); }
+                else if (MenuInput.Submit || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) || (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)) { MenuInput.Consume(); advance = true; }
+            }
+
+            if (flakes == null) return;
+            snowAlpha = Mathf.MoveTowards(snowAlpha, snowTarget, Time.unscaledDeltaTime * 0.5f);
+            snowGroup.alpha = snowAlpha;
+            if (snowAlpha <= 0f) return;
+            Rect r = snowLayer.rect;
+            float time = Time.unscaledTime;
+            for (int i = 0; i < flakes.Length; i++)
+            {
+                Vector2 p = flakes[i].anchoredPosition;
+                p += (flakeVelocity[i] + new Vector2(Mathf.Sin(time * 0.8f + i) * 12f, 0f)) * Time.unscaledDeltaTime;
+                if (p.y < r.yMin - 10f) p = new Vector2(UnityEngine.Random.Range(r.xMin, r.xMax), r.yMax + 10f);
+                if (p.x < r.xMin - 10f) p.x = r.xMax + 10f;
+                flakes[i].anchoredPosition = p;
+            }
         }
 
-        IEnumerator CloseSaveAfter(float seconds)
+        // ---------- выход
+
+        IEnumerator Skip()
         {
-            slotSelect.list.Deactivate();
-            yield return Tween.Wait(seconds);
-            CloseSave();
+            SaveSystem.Current.scene = GameScene();
+            yield return Leave(GameScene());
         }
-
-        void CloseSave()
-        {
-            if (!saving) return;
-            slotSelect.Close();
-            journal.Close();
-            saving = false;
-            actions.Activate();
-        }
-
-        IEnumerator Leave() => Leave(menuScene);
 
         IEnumerator Leave(string scene)
         {
             if (leaving) yield break;
             leaving = true;
-            if (actions != null) actions.Deactivate();
-            if (fade != null) yield return Tween.Run(1.2f, k => fade.alpha = k, Tween.EaseInOutSine);
+            if (MenuAudio.Instance != null) MenuAudio.Instance.FadeMusic(0f, 1f);
+            if (fade != null && fade.alpha < 1f) yield return Tween.Run(1.2f, k => fade.alpha = Mathf.Max(fade.alpha, k), Tween.EaseInOutSine);
             SceneManager.LoadScene(scene);
+        }
+
+        // ---------- помощники
+
+        IEnumerator FadeGroup(CanvasGroup group, float to, float duration)
+        {
+            float from = group.alpha;
+            yield return Tween.Run(duration, k => group.alpha = Mathf.Lerp(from, to, k), Tween.EaseInOutSine);
+        }
+
+        static void SetText(Text t, string s) { if (t != null) t.text = s; }
+
+        static void SetAlpha(Graphic g, float a)
+        {
+            if (g == null) return;
+            var c = g.color; c.a = a; g.color = c;
         }
     }
 }

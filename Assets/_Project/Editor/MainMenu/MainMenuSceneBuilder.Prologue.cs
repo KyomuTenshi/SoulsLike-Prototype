@@ -1,64 +1,101 @@
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
+using Shot = AshenMenu.PrologueController.Shot;
+using CamMove = AshenMenu.PrologueController.Motion;
 
 namespace AshenMenu.EditorTools
 {
     public static partial class MainMenuSceneBuilder
     {
+        // Пролог первого акта: анимированные иллюстрации и текст по сценарию (иллюстрации временные — Art/UI/Prologue)
         static void BuildPrologueScene()
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var cam = MakeCamera();
+            cam.backgroundColor = Color.black;
             MakeEventSystem();
             MakeBrightness();
             var canvas = MakeCanvas("Prologue Canvas", cam);
             var root = canvas.transform;
 
-            var bg = Img(root, "Dark Paper", S("Paper/Paper_Dark.png"), Color.white);
-            Stretch(bg.rectTransform);
-            var vig = Img(root, "Vignette", S("Overlay/Vignette.png"), Color.white);
-            Stretch(vig.rectTransform);
-
-            var page = Img(root, "Journal Page", S("Paper/Note_Prologue.png"), Color.white);
-            Place(page.rectTransform, Center, Center, new Vector2(0f, 30f), new Vector2(1340f, 838f));
+            var black = Img(root, "Black", S("Misc/White.png"), Color.black);
+            Stretch(black.rectTransform);
 
             var ctrl = new GameObject("Prologue").AddComponent<PrologueController>();
 
-            var date = Txt(page.transform, "Date", "The first page", fFellI, 46, A_(Ink, 0.9f), TextAnchor.MiddleLeft);
-            Place(date.rectTransform, TopLeft, Left, new Vector2(150f, -160f), new Vector2(1000f, 60f));
-            ctrl.dateLine = date;
+            // Сцена: рамка с картинкой двигается внутри, «Stage» вздрагивает при падении кубка
+            var stage = Node("Stage", root);
+            Stretch(R(stage));
+            var frame = Node("Image Frame", stage.transform);
+            Stretch(R(frame));
+            ctrl.imageFrame = R(frame);
+            ctrl.imageGroup = frame.AddComponent<CanvasGroup>();
+            var image = Img(frame.transform, "Illustration", null, Color.white);
+            Stretch(image.rectTransform);
+            image.preserveAspect = true;
+            ctrl.image = image;
+            var frost = Img(frame.transform, "Frost", S("Overlay/Vignette.png"), new Color(0.85f, 0.92f, 1f, 0f));
+            Stretch(frost.rectTransform);
+            ctrl.frostOverlay = frost;
 
-            var lines = new Text[4];
-            for (int i = 0; i < 4; i++)
+            var vig = Img(stage.transform, "Vignette", S("Overlay/Vignette.png"), Color.white);
+            Stretch(vig.rectTransform);
+
+            var snow = Node("Snow", stage.transform);
+            Stretch(R(snow));
+            snow.AddComponent<CanvasGroup>().blocksRaycasts = false;
+            ctrl.snowLayer = R(snow);
+            ctrl.snowFlake = S("Misc/White.png");
+
+            // Текст: по центру на чёрном экране, внизу — под иллюстрацией (как в визуальной новелле)
+            var center = Txt(root, "Center Text", "", fGara, 40, Ivory, TextAnchor.MiddleCenter, true, new Color(0f, 0f, 0f, 0.6f));
+            Place(center.rectTransform, Center, Center, Vector2.zero, new Vector2(1400f, 400f));
+            center.lineSpacing = 1.25f;
+            center.horizontalOverflow = HorizontalWrapMode.Wrap;
+            center.verticalOverflow = VerticalWrapMode.Overflow;
+            ctrl.centerText = center;
+
+            var box = Img(root, "Text Box", S("Misc/White.png"), new Color(0f, 0f, 0f, 0.62f));
+            Place(box.rectTransform, Bottom, Bottom, Vector2.zero, new Vector2(1920f, 230f));
+            ctrl.bottomBox = box.gameObject.AddComponent<CanvasGroup>();
+            var bottom = Txt(box.transform, "Narration", "", fGara, 34, Ivory, TextAnchor.UpperLeft, true, new Color(0f, 0f, 0f, 0.6f));
+            Stretch(bottom.rectTransform, 260f, 260f, 40f, 30f);
+            bottom.lineSpacing = 1.2f;
+            bottom.horizontalOverflow = HorizontalWrapMode.Wrap;
+            bottom.verticalOverflow = VerticalWrapMode.Overflow;
+            ctrl.bottomText = bottom;
+
+            // Титр
+            var title = Node("Title", root);
+            Stretch(R(title));
+            ctrl.titleGroup = title.AddComponent<CanvasGroup>();
+            var name = Txt(title.transform, "Eidolon", "EIDOLON", fLogo, 120, Ivory, TextAnchor.MiddleCenter);
+            Place(name.rectTransform, Center, Center, new Vector2(0f, 40f), new Vector2(1400f, 160f));
+            var sub = Txt(title.transform, "The Godless", "The Godless", fLogo, 44, A_(Ivory, 0.8f), TextAnchor.MiddleCenter);
+            Place(sub.rectTransform, Center, Center, new Vector2(0f, -60f), new Vector2(900f, 60f));
+
+            var hint = Txt(root, "Skip Hint", "Enter — далее     Esc — пропустить", fGara, 22, A_(Ivory, 0.35f), TextAnchor.MiddleRight);
+            Place(hint.rectTransform, TopRight, Right, new Vector2(-40f, -36f), new Vector2(700f, 30f));
+            ctrl.skipHint = hint;
+
+            Sprite P(string file) => S("Prologue/" + file);
+            ctrl.shots = new[]
             {
-                float y = -270f - i * 90f;
-                var t = Txt(page.transform, "Line " + (i + 1), "", fGara, 38, new Color32(52, 44, 40, 255), TextAnchor.MiddleLeft);
-                Place(t.rectTransform, TopLeft, Left, new Vector2(170f, y), new Vector2(1100f, 56f));
-                lines[i] = t;
-            }
-            ctrl.lines = lines;
-
-            // actions after the page is written: record the game into a save file, or return to the title
-            var actGo = Node("Actions", root);
-            Place(R(actGo), Bottom, Center, new Vector2(0f, 64f), new Vector2(1000f, 60f));
-            var actPanel = Panel(actGo, new Vector2(0f, -10f), false, 0.6f, 0.3f);
-            var actions = actGo.AddComponent<MenuList>();
-            actions.horizontal = true;
-            actions.introSlide = 0f;
-            foreach (var (id, label, x) in new[] { ("save", "Record in the Journal", -230f), ("title", "Return to Title", 230f) })
-            {
-                var item = MakeCentredItem(actGo.transform, id, label, 30, A_(Ivory, 0.75f), Ivory, Ivory, fGaraB);
-                Place(R(item), Center, Center, new Vector2(x, 0f), new Vector2(420f, 48f));
-                actions.items.Add(item);
-            }
-            ctrl.actions = actions;
-            ctrl.actionsPanel = actPanel;
-
-            // the same save-file page as the menu, in Save mode
-            var journal = BuildJournal(root, false, out _, out var slotSelect);
-            ctrl.journal = journal;
-            ctrl.slotSelect = slotSelect;
+                new Shot { text = "Я служил королю, который не проиграл ни одной войны.", hold = 2.5f },
+                new Shot { image = P("Prologue_01_Banner.jpg"), motion = CamMove.PanRight, hold = 2f,
+                    text = "Он брал города без осад: открывал им ворота словом, а если слово не помогало — мечом. Его любила половина королевства. Другая половина боялась. Он считал, что это одно и то же." },
+                new Shot { image = P("Prologue_02_Map.jpg"), motion = CamMove.ZoomIn, hold = 2f, text = "Говорили, ему помогает само небо." },
+                new Shot { image = P("Prologue_03_Sky.png"), flash = true },
+                new Shot { image = P("Prologue_03_Sky.png"), motion = CamMove.ZoomOut, hold = 2.5f, text = "Небо молчало." },
+                new Shot { silence = true, snow = true, hold = 4f, sound = A("SFX/Cup_Fall.wav") },
+                new Shot { image = P("Prologue_04_Funeral.jpg"), motion = CamMove.PanLeft, snow = true, hold = 2f,
+                    text = "Он умер, не допив. Лекари сказали — сердце. Священники сказали — воля Небес. Я не сказал ничего." },
+                new Shot { image = P("Prologue_05_Vane.png"), motion = CamMove.ZoomIn, frost = true, snow = true, hold = 2.5f,
+                    text = "В тот день остановился флюгер на западной башне. Я думал, это ничего не значит." },
+                new Shot { snow = true, hold = 2f, text = "Прошло три года. Вассалы ушли. Острова подняли цены. Зима больше не уходит." },
+                new Shot { snow = true, hold = 3f, text = "С тех пор снег не таял." },
+            };
 
             var systems = new GameObject("Menu Systems");
             var audio = systems.AddComponent<MenuAudio>();
@@ -72,10 +109,13 @@ namespace AshenMenu.EditorTools
             audio.tick = A("SFX/UI_Tick.wav");
             audio.stamp = A("SFX/UI_Stamp.wav");
             audio.transition = A("SFX/UI_Transition.wav");
+            ctrl.sfxSource = audio.sfxSource;
 
             var fadeImg = Img(root, "Fade", S("Misc/White.png"), Color.black);
             Stretch(fadeImg.rectTransform);
+            fadeImg.raycastTarget = false;
             ctrl.fade = fadeImg.gameObject.AddComponent<CanvasGroup>();
+            ctrl.fade.blocksRaycasts = false;
             ctrl.menuScene = "MainMenu";
 
             Save(scene, PrologueScenePath);
