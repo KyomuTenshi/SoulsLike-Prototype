@@ -8,7 +8,6 @@ namespace SG
     public static partial class HUDBuilder
     {
         static readonly Color PoisonGreen = new Color32(112, 138, 74, 255);
-        static readonly Color ExpIvory = new Color32(214, 206, 184, 255);
 
         // Тонкая полоска на основе Slider: подложка, заливка кистью, чернильная линия снизу
         static Slider BuildBar(Transform parent, string name, Vector2 anchor, Vector2 pivot, Vector2 position, Vector2 size, Color fillColor, float trackAlpha)
@@ -50,13 +49,14 @@ namespace SG
             progress.audioSource = uiAudio;
             progress.levelUpSound = A("SFX/UI_Stamp.wav");
 
-            progress.levelText = Txt(parent, "Level", "Lv 1", fCinzelSB, 20, PromptText, TextAnchor.MiddleRight, true);
-            Place(progress.levelText.rectTransform, TopLeft, Right, new Vector2(540f, -54f), new Vector2(120f, 30f));
+            // «Lv. N» сидит на полоске здоровья от края портрета, под ней вплотную — фиолетовая полоска опыта
+            progress.levelText = Txt(parent, "Level", "Lv. 1", fCinzelSB, 24, PromptText, TextAnchor.LowerLeft, true);
+            Place(progress.levelText.rectTransform, TopLeft, new Vector2(0f, 0f), new Vector2(212f, -94f), new Vector2(200f, 30f));
 
-            progress.experienceBar = BuildBar(parent, "Experience Bar", TopLeft, Left, new Vector2(176f, -104f), new Vector2(364f, 4f), ExpIvory, 0.14f);
+            progress.experienceBar = BuildStatusBar(parent, "Experience Bar", new Vector2(202f, -118f), new Vector2(330f, 10f), new Color32(170, 112, 226, 255));
 
-            progress.goldText = Txt(parent, "Gold", "0 G", fGaraB, 20, PromptText, TextAnchor.MiddleLeft, true);
-            Place(progress.goldText.rectTransform, TopLeft, Left, new Vector2(184f, -146f), new Vector2(220f, 26f));
+            progress.goldText = Txt(parent, "Gold", "0 G", fGaraB, 17, PromptText, TextAnchor.MiddleLeft, true);
+            Place(progress.goldText.rectTransform, TopLeft, Left, new Vector2(212f, -138f), new Vector2(220f, 22f));
 
             GameObject flash = Node("Level Up", root);
             Place(R(flash), Top, Top, new Vector2(0f, -40f), new Vector2(520f, 90f));

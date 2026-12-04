@@ -26,7 +26,6 @@ namespace SG
         static readonly Color Slate = new Color32(58, 60, 78, 255);
         static readonly Color Ivory = new Color32(228, 223, 210, 255);
         static readonly Color Red = new Color32(124, 28, 31, 255);
-        static readonly Color FadedRed = new Color32(150, 66, 58, 255);
         static readonly Color PromptText = new Color32(238, 236, 232, 255);
         static readonly Color TextDark = new Color32(62, 57, 57, 255);
         static readonly Color BloodRed = new Color32(168, 28, 32, 255);
@@ -133,50 +132,51 @@ namespace SG
         }
 
         #region Vitality
-        // Слева вверху: тёмная полоса кистью (Prompt Tab), белая эмблема с крыльями, имя и полоска здоровья
+        // Слева вверху, как в Drakengard 3: красный цветок, портрет главного героя, зелёная полоска здоровья
+        // и серебряная ветвь с шипами на её конце. Уровень, опыт и деньги добавляет BuildProgress.
+        // Арт — слоты Assets/_Project/Art/UI/Game/ (имя файла — в скобках в имени объекта): сейчас там заглушки,
+        // свой арт кладётся под тем же именем и подхватывается при следующей сборке HUD.
         static void BuildVitality(Transform root)
         {
             GameObject group = Node("Vitality", root);
-            Place(R(group), TopLeft, TopLeft, new Vector2(24f, -20f), new Vector2(640f, 150f));
+            Place(R(group), TopLeft, TopLeft, new Vector2(20f, -20f), new Vector2(720f, 170f));
+            Transform g = group.transform;
 
-            Image band = Img(group.transform, "Band", S("Journal/Prompt_Tab.png"), new Color(1f, 1f, 1f, 0.92f));
-            Place(band.rectTransform, TopLeft, Left, new Vector2(40f, -70f), new Vector2(600f, 76f));
+            // Цветок позади портрета, портрет перекрывает его справа
+            Image flower = Img(g, "Flower (Game/Flower_Ornament)", G("Flower_Ornament"), Color.white);
+            flower.preserveAspect = true;
+            Place(flower.rectTransform, TopLeft, Center, new Vector2(66f, -92f), new Vector2(120f, 120f));
 
-            Image lace = Img(group.transform, "Lace", S("Ornaments/Lace_Band.png"), WithAlpha(FadedRed, 0.6f));
-            Place(lace.rectTransform, TopLeft, Left, new Vector2(150f, -122f), new Vector2(390f, 26f));
+            Image portrait = Img(g, "Portrait (Game/Portrait_Player)", G("Portrait_Player"), Color.white);
+            portrait.preserveAspect = true;
+            Place(portrait.rectTransform, TopLeft, Center, new Vector2(140f, -84f), new Vector2(140f, 140f));
 
-            Image crest = Img(group.transform, "Crest (Eidolon Emblem White)", S("Emblem/Eidolon_Emblem_White.png"), Color.white);
-            crest.preserveAspect = true;
-            Place(crest.rectTransform, TopLeft, Center, new Vector2(92f, -70f), new Vector2(156f, 150f));
+            Slider health = BuildStatusBar(g, "Health Bar", new Vector2(202f, -104f), new Vector2(400f, 18f), new Color32(126, 206, 96, 255));
+            health.value = 100;
+            health.gameObject.AddComponent<HealthBar>();
 
-            Text title = Txt(group.transform, "Name", Spaced("EIDOLON"), fCinzelSB, 22, PromptText, TextAnchor.MiddleLeft, true);
-            Place(title.rectTransform, TopLeft, Left, new Vector2(176f, -54f), new Vector2(360f, 30f));
+            // Серебряная ветвь охватывает конец полосок и закручивается вниз
+            Image thorn = Img(g, "Thorn (Game/Status_Thorn)", G("Status_Thorn"), Color.white);
+            Place(thorn.rectTransform, TopLeft, new Vector2(0f, 0.75f), new Vector2(598f, -110f), new Vector2(150f, 90f));
+        }
 
-            Image marker = Img(group.transform, "Marker", S("Ornaments/Marker_Diamond.png"), WithAlpha(Ivory, 0.85f));
-            Place(marker.rectTransform, TopLeft, Center, new Vector2(556f, -84f), new Vector2(28f, 16f));
-            marker.rectTransform.localScale = new Vector3(-1f, 1f, 1f);
+        // Полоска блока здоровья: тёмная подложка с серебряной рамкой (9-slice) и тонированная заливка
+        static Slider BuildStatusBar(Transform parent, string name, Vector2 position, Vector2 size, Color fillColor)
+        {
+            GameObject sliderObject = Node(name, parent);
+            Place(R(sliderObject), TopLeft, Left, position, size);
 
-            // Полоска здоровья: подложка — чернильная линия, заливка — мазок кисти красным
-            GameObject sliderObject = Node("Health Bar", group.transform);
-            Place(R(sliderObject), TopLeft, Left, new Vector2(176f, -84f), new Vector2(364f, 14f));
-
-            Image track = Img(sliderObject.transform, "Background", S("Misc/White.png"), WithAlpha(Ivory, 0.22f));
+            Image track = Img(sliderObject.transform, "Track (Game/Bar_Track)", G("Bar_Track"), Color.white);
+            track.type = Image.Type.Sliced;
             Stretch(track.rectTransform);
 
             GameObject fillArea = Node("Fill Area", sliderObject.transform);
-            Stretch(R(fillArea));
-            Image fill = Img(fillArea.transform, "Fill", S("Brush/Brush_Highlight.png"), BloodRed);
+            Stretch(R(fillArea), 3f, 3f, 3f, 3f);
+            Image fill = Img(fillArea.transform, "Fill (Game/Bar_Fill)", G("Bar_Fill"), fillColor);
             fill.rectTransform.anchorMin = Vector2.zero;
-            fill.rectTransform.anchorMax = new Vector2(1f, 1f);
-            fill.rectTransform.offsetMin = new Vector2(0f, -5f);
-            fill.rectTransform.offsetMax = new Vector2(0f, 5f);
-
-            Image line = Img(sliderObject.transform, "Ink Line", S("Lines/Ink_Wavy_Line.png"), WithAlpha(Ivory, 0.7f));
-            line.rectTransform.anchorMin = new Vector2(0f, 0f);
-            line.rectTransform.anchorMax = new Vector2(1f, 0f);
-            line.rectTransform.pivot = Top;
-            line.rectTransform.sizeDelta = new Vector2(0f, 8f);
-            line.rectTransform.anchoredPosition = new Vector2(0f, -3f);
+            fill.rectTransform.anchorMax = Vector2.one;
+            fill.rectTransform.offsetMin = Vector2.zero;
+            fill.rectTransform.offsetMax = Vector2.zero;
 
             Slider slider = sliderObject.AddComponent<Slider>();
             slider.interactable = false;
@@ -186,9 +186,8 @@ namespace SG
             slider.direction = Slider.Direction.LeftToRight;
             slider.minValue = 0;
             slider.maxValue = 100;
-            slider.value = 100;
-
-            sliderObject.AddComponent<HealthBar>();
+            slider.value = 0;
+            return slider;
         }
         #endregion
 
@@ -413,6 +412,35 @@ namespace SG
             if (sprite == null)
                 Debug.LogWarning("[HUDBuilder] Не найден спрайт " + relativePath);
             return sprite;
+        }
+
+        // Слот арта блока здоровья: Assets/_Project/Art/UI/Game/<name>.png. Импорт как спрайт; у подложки
+        // полоски — границы 9-slice.
+        const string GameArt = "Assets/_Project/Art/UI/Game/";
+
+        static Sprite G(string name)
+        {
+            string path = GameArt + name + ".png";
+            TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
+
+            if (importer == null)
+            {
+                Debug.LogWarning("[HUDBuilder] Нет арта " + path);
+                return null;
+            }
+
+            Vector4 border = name == "Bar_Track" ? new Vector4(6, 6, 6, 6) : Vector4.zero;
+            if (importer.textureType != TextureImporterType.Sprite || importer.spriteBorder != border || importer.mipmapEnabled)
+            {
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = false;
+                importer.spriteBorder = border;
+                importer.SaveAndReimport();
+            }
+
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
         static AudioClip A(string relativePath) => AssetDatabase.LoadAssetAtPath<AudioClip>(AudioRoot + relativePath);

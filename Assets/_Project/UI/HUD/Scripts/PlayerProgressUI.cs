@@ -42,7 +42,7 @@ namespace SG {
         void Refresh(PlayerStatsManager stats)
         {
             if (levelText != null)
-                levelText.text = "Lv " + stats.playerLevel;
+                levelText.text = "Lv. " + stats.playerLevel;
 
             if (experienceBar != null)
             {
