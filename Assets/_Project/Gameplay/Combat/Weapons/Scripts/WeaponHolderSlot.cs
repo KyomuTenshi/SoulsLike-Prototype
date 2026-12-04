@@ -4,6 +4,8 @@ namespace SG {
     public class WeaponHolderSlot : MonoBehaviour
     {
         public Transform parentOverride;
+        // Щит (WeaponType.Shield) крепится не в кулак, а на предплечье — точка задаётся этим полем
+        public Transform shieldOverride;
         public WeaponItem currentWeapon;
         public bool isLeftHandSlot;
         public bool isRightHandSlot;
@@ -40,7 +42,11 @@ namespace SG {
             GameObject model = Instantiate(weaponItem.weaponPrefab) as GameObject;
             if (model != null)
             {
-                if (parentOverride != null)
+                if (shieldOverride != null && weaponItem.weaponType == WeaponType.Shield)
+                {
+                    model.transform.parent = shieldOverride;
+                }
+                else if (parentOverride != null)
                 {
                     model.transform.parent = parentOverride;
                 }

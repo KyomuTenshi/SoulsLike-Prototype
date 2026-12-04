@@ -214,7 +214,15 @@ namespace SG
             // Точка захвата цели (EP: lock-on) — на уровне груди
             root.GetComponent<PlayerManager>().lockOnTransform = AddLockOnTransform(root);
 
-            return SavePrefab(root, PlayerPrefabPath);
+            SavePrefab(root, PlayerPrefabPath);
+
+            // Модель игрока — prince mixamo (PrinceModelSetup): та же сборка, затем замена модели и хитбоксов
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(PrinceModelSetup.ModelPath) != null)
+            {
+                PrinceModelSetup.ApplyToPrefab(PlayerPrefabPath);
+                LimbHitboxBuilder.BuildHitboxes(PlayerPrefabPath);
+            }
+            return AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPath);
         }
 
         // Слоты оружия на костях кистей, как в оригинале: правое оружие крепится к кисти,
