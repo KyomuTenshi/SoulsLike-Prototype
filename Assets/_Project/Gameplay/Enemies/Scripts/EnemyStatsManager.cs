@@ -93,20 +93,6 @@ namespace SG {
                 HandleDeath();
         }
 
-        public override void TakePoisonDamage(int damage)
-        {
-            if (isDead)
-                return;
-
-            base.TakePoisonDamage(damage);
-            UpdateHealthBar();
-
-            if (currentHealth <= 0)
-            {
-                HandleDeath();
-            }
-        }
-
         // Урон, не пробивший стойкость: без анимации реакции
         public override void TakeDamageNoAnimation(int physicalDamage, int fireDamage)
         {

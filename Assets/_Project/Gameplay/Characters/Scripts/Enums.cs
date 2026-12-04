@@ -37,10 +37,4 @@ namespace SG {
         Physical,
         Fire
     }
-
-    // EP133: тип частиц эффекта — по нему частицы снимаются, когда эффект закончился
-    public enum EffectParticleType
-    {
-        Poison
-    }
 }

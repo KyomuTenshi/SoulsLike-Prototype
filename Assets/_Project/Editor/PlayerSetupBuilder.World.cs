@@ -17,7 +17,6 @@ namespace SG
         const string BossPrefabPath = "Assets/_Project/Gameplay/Enemies/Prefabs/Boss.prefab";
         const string FogWallPath = "Assets/_Project/Gameplay/Environment/Prefabs/Fog Wall.prefab";
         const string FogWallEntrancePath = "Assets/_Project/Gameplay/Environment/Prefabs/Fog Wall Entrance.prefab";
-        const string PoisonFXPath = "Assets/_Project/Data/Prefabs/VFX/Poison FX.prefab";
         const string BossFirePath = "Assets/_ThirdParty/VFXPACK_FIRE_WALLCOEUR/Prefab/VFX_GroundFire_Circle.prefab";
 
         // Арена босса — к востоку от стены East (x 14…28, z −10…10), вход — проём в западной стене
@@ -121,7 +120,6 @@ namespace SG
             locomotion.detectionLayer = 1 << CharacterLayer;
 
             effects.bloodSplatterFX = LoadBloodSplatter();
-            effects.defaultPoisonParticleFX = AssetDatabase.LoadAssetAtPath<GameObject>(PoisonFXPath);
             soundFX.takingDamageSounds = LoadDamageSounds();
             soundFX.blockingSounds = LoadBlockSounds();
 
@@ -383,7 +381,6 @@ namespace SG
             BuildAccessPoint(content.transform, new Vector3(-6f, 0f, -8f));
             BuildChest(content.transform, new Vector3(7f, 0f, -12f));
             BuildElevator(content.transform);
-            BuildPoisonSurface(content.transform, new Vector3(2f, 0f, -14f));
             BuildConsumablePickUps(content.transform);
         }
 
@@ -604,34 +601,10 @@ namespace SG
             EditorUtility.SetDirty(elevatorInteractable);
         }
 
-        // Ядовитая лужа из оригинала (префаб Poison Surface); если префаба нет — плоский триггер
-        static void BuildPoisonSurface(Transform parent, Vector3 position)
-        {
-            GameObject prefab = FindPrefabWith<PoisonSurface>("Poison Surface");
-            GameObject poison;
-
-            if (prefab != null)
-            {
-                poison = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
-            }
-            else
-            {
-                poison = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                poison.name = "Poison Surface";
-                poison.transform.SetParent(parent, false);
-                poison.transform.localScale = new Vector3(3f, 0.05f, 3f);
-                poison.GetComponent<BoxCollider>().isTrigger = true;
-                poison.GetComponent<Renderer>().sharedMaterial = GetOrCreateMaterial("M_Poison", new Color(0.35f, 0.5f, 0.2f));
-                poison.AddComponent<PoisonSurface>();
-            }
-
-            poison.transform.position = position;
-        }
-
-        // Фляга, бомбы и мох лежат у точки доступа
+        // Фляга и бомбы лежат у точки доступа
         static void BuildConsumablePickUps(Transform parent)
         {
-            string[] names = { "Estus Flask", "Fire Bomb", "Purple Moss Clump" };
+            string[] names = { "Estus Flask", "Fire Bomb" };
 
             for (int i = 0; i < names.Length; i++)
             {

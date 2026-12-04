@@ -47,9 +47,6 @@ namespace SG {
         public float blockingFireDamageAbsorption;
         public float blockingStabilityRating;
 
-        // EP132: сопротивление яду: доля накопления яда, которая не проходит
-        public float poisonResistance;
-
         public bool isDead;
 
         // EP103: звук получения урона
@@ -83,21 +80,6 @@ namespace SG {
                 return;
 
             currentHealth = currentHealth - CalculateDamageAfterAbsorption(physicalDamage, fireDamage);
-
-            if (currentHealth <= 0)
-            {
-                currentHealth = 0;
-                isDead = true;
-            }
-        }
-
-        // EP132: урон ядом раз в тик — без анимации и без поглощения бронёй
-        public virtual void TakePoisonDamage(int damage)
-        {
-            if (isDead)
-                return;
-
-            currentHealth = currentHealth - damage;
 
             if (currentHealth <= 0)
             {

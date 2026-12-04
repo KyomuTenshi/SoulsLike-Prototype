@@ -7,7 +7,7 @@ namespace SG {
         public Image leftWeaponIcon;
         public Image rightWeaponIcon;
 
-        // Нижняя ячейка креста — расходник (фляга, бомба, мох) и сколько их осталось
+        // Нижняя ячейка креста — расходник (фляга, бомба) и сколько их осталось
         [Header("Consumable")]
         public Image currentConsumableIcon;
         public Text currentConsumableCount;

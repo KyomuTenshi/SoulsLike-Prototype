@@ -7,10 +7,8 @@ namespace SG {
         PlayerWeaponSlotManager weaponSlotManager;
         Animator animator;
 
-        PoisonBuildUpBar poisonBuildUpBar;
-        PoisonAmountBar poisonAmountBar;
 
-        public GameObject currentParticleFX; // The particles that will play of the current effect that is effecting the player (drinking estus, poison ect)
+        public GameObject currentParticleFX; // Частицы текущего эффекта (глоток из фляги)
         public GameObject instantiatedFXModel;
         public int amountToBeHealed;
 
@@ -19,7 +17,6 @@ namespace SG {
         public float recoveryFXLifetime = 1.5f;
 
         bool isDrinking;
-        bool curePoisonOnConsume; // Предмет снимает отравление в момент, когда его съели (событие клипа Drink)
         GameObject flaskModelToSpawn;
         GameObject weaponOnBack; // Меч правой руки, спрятанный на время глотка.
 
@@ -36,44 +33,6 @@ namespace SG {
             animator = GetComponentInChildren<Animator>();
 
             // Шкалы ищутся и выключенными: они прячут себя в Start
-            poisonBuildUpBar = FindFirstObjectByType<PoisonBuildUpBar>(FindObjectsInactive.Include);
-            poisonAmountBar = FindFirstObjectByType<PoisonAmountBar>(FindObjectsInactive.Include);
-        }
-
-        // EP132: шкалы на экране обновляются после тика эффектов
-        protected override void UpdateEffectUI()
-        {
-            if (poisonBuildUpBar != null)
-            {
-                bool showBuildUp = poisonBuildup > 0 && !isPoisoned;
-
-                if (poisonBuildUpBar.gameObject.activeSelf != showBuildUp)
-                    poisonBuildUpBar.gameObject.SetActive(showBuildUp);
-
-                if (showBuildUp)
-                    poisonBuildUpBar.SetPoisonBuildUpAmount(Mathf.RoundToInt(poisonBuildup));
-            }
-
-            if (poisonAmountBar != null)
-            {
-                if (poisonAmountBar.gameObject.activeSelf != isPoisoned)
-                    poisonAmountBar.gameObject.SetActive(isPoisoned);
-
-                if (isPoisoned)
-                    poisonAmountBar.SetPoisonAmount(Mathf.RoundToInt(poisonAmount));
-            }
-        }
-
-        // Шкалы обновляются в FixedUpdate, а лекарство снимает яд в событии клипа — прячем их сразу
-        public override void CurePoison()
-        {
-            base.CurePoison();
-
-            if (poisonBuildUpBar != null)
-                poisonBuildUpBar.gameObject.SetActive(false);
-
-            if (poisonAmountBar != null)
-                poisonAmountBar.gameObject.SetActive(false);
         }
 
         // Есть ли в правой руке видимое оружие (у кулаков и пиромантического огня модель пустая).
@@ -87,22 +46,14 @@ namespace SG {
         // (событие MoveWeaponToBack). Без оружия фляга сразу в руке.
         public void StartDrinking(FlaskItem flask, bool armed)
         {
-            StartConsuming(flask.itemModel, flask.recoveryFX, flask.healthRecoverAmount, false, armed);
+            StartConsuming(flask.itemModel, flask.recoveryFX, flask.healthRecoverAmount, armed);
         }
 
-        // Комок мха съедается тем же движением, что и глоток из фляги: модель в руке, эффект и лечение —
-        // в событии клипа Drink (HealPlayerFromEffect)
-        public void StartEatingClump(ClumpConsumableItem clump, bool armed)
-        {
-            StartConsuming(clump.itemModel, clump.clumpConsumeFX, 0, clump.curePoison, armed);
-        }
-
-        private void StartConsuming(GameObject model, GameObject particleFX, int heal, bool curePoison, bool armed)
+        private void StartConsuming(GameObject model, GameObject particleFX, int heal, bool armed)
         {
             isDrinking = true;
             currentParticleFX = particleFX;
             amountToBeHealed = heal;
-            curePoisonOnConsume = curePoison;
             flaskModelToSpawn = model;
 
             if (!armed)
@@ -146,11 +97,7 @@ namespace SG {
             if (amountToBeHealed > 0)
                 playerStats.HealPlayer(amountToBeHealed);
 
-            if (curePoisonOnConsume)
-                CurePoison();
-
             amountToBeHealed = 0;
-            curePoisonOnConsume = false;
 
             if (currentParticleFX != null)
             {
@@ -183,7 +130,6 @@ namespace SG {
             DestroyFlask();
             ReturnWeaponToHand();
             amountToBeHealed = 0;
-            curePoisonOnConsume = false;
             isDrinking = false;
         }
 

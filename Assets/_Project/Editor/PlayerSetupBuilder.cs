@@ -189,7 +189,6 @@ namespace SG
             inventory.weaponsInLeftHandSlots = new WeaponItem[] { shield, null };
 
             effects.bloodSplatterFX = LoadBloodSplatter();
-            effects.defaultPoisonParticleFX = AssetDatabase.LoadAssetAtPath<GameObject>(PoisonFXPath);
             soundFX.takingDamageSounds = LoadDamageSounds();
             soundFX.blockingSounds = LoadBlockSounds();
 
@@ -199,7 +198,6 @@ namespace SG
             {
                 FindAsset<ConsumableItem>("Estus Flask"),
                 FindAsset<ConsumableItem>("Fire Bomb"),
-                FindAsset<ConsumableItem>("Purple Moss Clump"),
             }.Where(item => item != null).ToList();
             inventory.ringSlot01 = FindAsset<RingItem>("Ring of Strength");
 
@@ -267,7 +265,6 @@ namespace SG
             CharacterSoundFXManager soundFX = root.AddComponent<CharacterSoundFXManager>();
 
             effects.bloodSplatterFX = LoadBloodSplatter();
-            effects.defaultPoisonParticleFX = AssetDatabase.LoadAssetAtPath<GameObject>(PoisonFXPath);
             soundFX.takingDamageSounds = LoadDamageSounds();
 
             GameObject model = AddModel(root, controller);
@@ -282,7 +279,7 @@ namespace SG
 
         #region Enemy
         // Значения компонентов — из Assets/_Project/Gameplay/Enemies/Prefabs/Enemy.prefab оригинала.
-        // Удар в спину и рипост (Back Stab / Riposte Collider), эффекты накопления (яд), одежда (Peasant)
+        // Удар в спину и рипост (Back Stab / Riposte Collider), одежда (Peasant)
         // и блокер персонажа (Character Collider Blocker, этап 14) придут вместе со своими механиками.
         static GameObject BuildEnemyPrefab()
         {
@@ -324,7 +321,6 @@ namespace SG
             inventory.rightWeapon = butcherSword;
 
             effects.bloodSplatterFX = LoadBloodSplatter();
-            effects.defaultPoisonParticleFX = AssetDatabase.LoadAssetAtPath<GameObject>(PoisonFXPath);
             soundFX.takingDamageSounds = LoadDamageSounds();
 
             enemy.lockOnTransform = AddLockOnTransform(root, 1.35f);
@@ -569,7 +565,7 @@ namespace SG
                 pickUp.transform.position = new Vector3(-2f, 0f, 2.5f);
             }
 
-            // Гуманоид, компаньон, босс, точка доступа, сундук, лифт, яд, расходники, сохранение
+            // Гуманоид, компаньон, босс, точка доступа, сундук, лифт, расходники, сохранение
             PlaceWorldContent(playerInstance);
 
             // HUD в стиле главного меню EIDOLON

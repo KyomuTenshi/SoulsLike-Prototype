@@ -102,7 +102,6 @@ namespace SG
             BuildInteractAlert(root, uiAudio);
             BuildLockOnMarker(root);
             BuildProgress(root, uiAudio);
-            BuildPoisonBars(root);
             BuildBossHealthBar(root);
             BuildPerfectDodgeFlash(root, uiAudio);
             BuildAccessPointPopUp(root, uiAudio);
@@ -133,7 +132,7 @@ namespace SG
 
         #region Vitality
         // Слева вверху, как в Drakengard 3: портрет главного героя и зелёная полоска здоровья.
-        // Уровень и опыт добавляет BuildProgress, шкалы яда — BuildPoisonBars.
+        // Уровень и опыт добавляет BuildProgress.
         // Арт — слоты Assets/_Project/Art/UI/Game/ (имя файла — в скобках в имени объекта): сейчас там заглушки,
         // свой арт кладётся под тем же именем и подхватывается при следующей сборке HUD.
         static void BuildVitality(Transform root)

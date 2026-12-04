@@ -3,11 +3,10 @@ using UnityEngine.UI;
 
 namespace SG
 {
-    // Элементы HUD для новых механик: уровень/опыт/деньги, яд, полоска босса, вспышка точного уклонения,
+    // Элементы HUD для новых механик: уровень/опыт/деньги, полоска босса, вспышка точного уклонения,
     // надпись точки доступа. Тот же стиль: бумага, чернила, кисть, шрифты меню EIDOLON.
     public static partial class HUDBuilder
     {
-        static readonly Color PoisonGreen = new Color32(112, 138, 74, 255);
 
         // Тонкая полоска на основе Slider: подложка, заливка кистью, чернильная линия снизу
         static Slider BuildBar(Transform parent, string name, Vector2 anchor, Vector2 pivot, Vector2 position, Vector2 size, Color fillColor, float trackAlpha)
@@ -69,25 +68,6 @@ namespace SG
             Place(tape.rectTransform, Top, Center, new Vector2(0f, -4f), new Vector2(120f, 30f));
             Text label = Txt(flash.transform, "Text", Spaced("LEVEL UP"), fCinzelSB, 30, Ink, TextAnchor.MiddleCenter);
             Stretch(label.rectTransform);
-        }
-        #endregion
-
-        #region Poison
-        // Под здоровьем: накопление яда (светлая) и сам яд (зелёная). Скрыты, пока яда нет
-        static void BuildPoisonBars(Transform root)
-        {
-            // Под полоской опыта, в блоке здоровья: сначала копится яд (бледная), потом действует (зелёная).
-            // Одновременно видна только одна; обе скрыты, пока яда нет (показывает PlayerEffectsManager).
-            Transform vitality = root.Find("Vitality");
-            Transform parent = vitality != null ? vitality : root;
-
-            Slider buildUp = BuildStatusBar(parent, "Poison Build Up Bar", new Vector2(202f, -132f), new Vector2(260f, 8f), WithAlpha(PoisonGreen, 0.55f));
-            buildUp.gameObject.AddComponent<PoisonBuildUpBar>();
-            buildUp.gameObject.SetActive(false);
-
-            Slider amount = BuildStatusBar(parent, "Poison Amount Bar", new Vector2(202f, -132f), new Vector2(260f, 8f), PoisonGreen);
-            amount.gameObject.AddComponent<PoisonAmountBar>();
-            amount.gameObject.SetActive(false);
         }
         #endregion
 

@@ -27,13 +27,6 @@ namespace SG {
         public TakeDamageEffect takeDamageEffect;
         public TakeBlockedDamageEffect takeBlockedDamageEffect;
 
-        [Header("Poison")]
-        public PoisonBuildUpEffect poisonBuildUpEffect;
-        public PoisonedEffect poisonedEffect;
-        [Tooltip("Частицы отравления. Пусто — берутся у персонажа (Default Poison Particle FX)")]
-        public GameObject poisonFX;
-        public AudioClip poisonSFX;
-
         private void Awake()
         {
             if (instance == null)
@@ -62,12 +55,6 @@ namespace SG {
 
             if (takeBlockedDamageEffect == null)
                 takeBlockedDamageEffect = ScriptableObject.CreateInstance<TakeBlockedDamageEffect>();
-
-            if (poisonBuildUpEffect == null)
-                poisonBuildUpEffect = ScriptableObject.CreateInstance<PoisonBuildUpEffect>();
-
-            if (poisonedEffect == null)
-                poisonedEffect = ScriptableObject.CreateInstance<PoisonedEffect>();
         }
     }
 }

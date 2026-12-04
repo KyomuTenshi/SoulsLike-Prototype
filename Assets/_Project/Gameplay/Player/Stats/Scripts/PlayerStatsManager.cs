@@ -86,22 +86,6 @@ namespace SG {
             UpdateHealthBar();
         }
 
-        public override void TakePoisonDamage(int damage)
-        {
-            if (isDead)
-                return;
-
-            base.TakePoisonDamage(damage);
-            UpdateHealthBar();
-
-            if (currentHealth <= 0)
-            {
-                currentHealth = 0;
-                isDead = true;
-                animatorHandler.PlayTargetAnimation("Death_02", true);
-            }
-        }
-
         public override void TakeDamageAfterBlock(int physicalDamage, int fireDamage)
         {
             if (isDead)

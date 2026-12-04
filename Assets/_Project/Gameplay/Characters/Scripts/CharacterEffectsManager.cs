@@ -18,30 +18,12 @@ namespace SG {
         public WeaponFX rightWeaponFX;
         public WeaponFX leftWeaponFX;
 
-        [Header("Poison")]
-        public GameObject defaultPoisonParticleFX;
-        // В туториале сначала private, потом public: его удаляет предмет, снимающий отравление
-        public GameObject currentPoisonParticleFX;
-        public Transform buildUpTransform; //The location build up particle FX will spawn
-        public bool isPoisoned;
-        public float poisonBuildup = 0; //The build up over time that poisons the player after reaching 100
-        public float poisonAmount = 100; //The amount of poison the player has to process before becoming unpoisoned
-        // В туториале без значения (0): после первого отравления poisonAmount сбрасывался в 0,
-        // и каждое следующее отравление заканчивалось сразу, не нанеся урона.
-        public float defaultPoisonAmount = 100; //The default amount of poison a player has to process once they become poisoned
-        [Tooltip("Насколько шкала отравления спадает за тик, если её не пополнять")]
-        public float poisonBuildUpDecayPerTick = 1;
-
         // EP132: эффекты, действующие во времени. Обрабатываются раз в effectTickInterval секунд
         [Header("Timed Effects")]
         public List<CharacterEffect> timedEffects = new List<CharacterEffect>();
         [SerializeField] float effectTickTimer = 0;
-        [Tooltip("Секунд между тиками эффектов (яд копится и наносит урон раз в тик)")]
+        [Tooltip("Секунд между тиками эффектов")]
         public float effectTickInterval = 1;
-
-        // EP133: частицы активных эффектов
-        [Header("Timed Effect Visual FX")]
-        public List<GameObject> timedEffectParticles = new List<GameObject>();
 
         protected virtual void Awake()
         {
@@ -150,13 +132,8 @@ namespace SG {
             if (characterStatsManager == null)
                 return;
 
-            // На мёртвом персонаже эффект яда больше не нужен (в туториале он оставался на трупе)
             if (characterStatsManager.isDead)
-            {
-                if (isPoisoned || poisonBuildup > 0)
-                    CurePoison();
                 return;
-            }
 
             ProcessAllTimedEffects();
             UpdateEffectUI();
@@ -169,7 +146,7 @@ namespace SG {
                 effect.ProcessEffect(GetComponent<CharacterManager>());
         }
 
-        // EP132: эффекты, действующие во времени (накопление яда, отравление), срабатывают раз в тик
+        // EP132: эффекты, действующие во времени, срабатывают раз в тик
         public virtual void ProcessAllTimedEffects()
         {
             effectTickTimer = effectTickTimer + Time.deltaTime;
@@ -196,26 +173,9 @@ namespace SG {
 
                 effect.ProcessEffect(character);
             }
-
-            // PROCESS BUILD UP DECAY
-            ProcessBuildUpDecay();
         }
 
-        // Шкала отравления медленно спадает, если её не пополнять
-        protected virtual void ProcessBuildUpDecay()
-        {
-            if (isPoisoned)
-                return;
-
-            if (poisonBuildup > 0 && poisonBuildup < 100)
-                poisonBuildup = poisonBuildup - poisonBuildUpDecayPerTick;
-
-            // В туториале шкала могла уйти чуть ниже нуля
-            if (poisonBuildup < 0)
-                poisonBuildup = 0;
-        }
-
-        // Полоски эффектов (у игрока — шкала отравления на экране)
+        // Полоски эффектов на экране (переопределяется у игрока, если появятся)
         protected virtual void UpdateEffectUI()
         {
 
@@ -235,76 +195,6 @@ namespace SG {
         public void RemoveTimedEffects<T>() where T : CharacterEffect
         {
             timedEffects.RemoveAll(effect => effect == null || effect is T);
-        }
-
-        // EP133: частицы эффекта (облачко яда над головой). Каждая помечена своим типом, чтобы её можно было снять
-        public virtual void AddTimedEffectParticle(GameObject effectPrefab, EffectParticleType effectType)
-        {
-            if (effectPrefab == null)
-                return;
-
-            // Один эффект каждого типа: повторное отравление не плодит облака
-            RemoveTimedEffectParticle(effectType);
-
-            Transform parent = buildUpTransform != null ? buildUpTransform : transform;
-            GameObject effectGameObject = Instantiate(effectPrefab, parent);
-
-            EffectParticle particle = effectGameObject.GetComponent<EffectParticle>();
-            if (particle == null)
-                particle = effectGameObject.AddComponent<EffectParticle>();
-            particle.effectType = effectType;
-
-            timedEffectParticles.Add(effectGameObject);
-
-            if (effectType == EffectParticleType.Poison)
-                currentPoisonParticleFX = effectGameObject;
-        }
-
-        public virtual void RemoveTimedEffectParticle(EffectParticleType effectType)
-        {
-            for (int i = timedEffectParticles.Count - 1; i > -1; i--)
-            {
-                GameObject effectGameObject = timedEffectParticles[i];
-
-                if (effectGameObject == null)
-                {
-                    timedEffectParticles.RemoveAt(i);
-                    continue;
-                }
-
-                EffectParticle particle = effectGameObject.GetComponent<EffectParticle>();
-
-                if (particle != null && particle.effectType == effectType)
-                {
-                    Destroy(effectGameObject);
-                    timedEffectParticles.RemoveAt(i);
-                }
-            }
-
-            if (effectType == EffectParticleType.Poison)
-                currentPoisonParticleFX = null;
-        }
-
-        // Снять отравление и накопленный яд (предмет-лекарство). В туториале это делает сам предмет.
-        public virtual void CurePoison()
-        {
-            poisonBuildup = 0;
-            poisonAmount = defaultPoisonAmount;
-            isPoisoned = false;
-            RemoveTimedEffects<PoisonBuildUpEffect>();
-            RemoveTimedEffects<PoisonedEffect>();
-            DestroyPoisonParticleFX();
-        }
-
-        protected void DestroyPoisonParticleFX()
-        {
-            RemoveTimedEffectParticle(EffectParticleType.Poison);
-
-            if (currentPoisonParticleFX != null)
-            {
-                Destroy(currentPoisonParticleFX);
-                currentPoisonParticleFX = null;
-            }
         }
     }
 }
