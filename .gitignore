@@ -76,3 +76,7 @@ crashlytics-build.properties
 
 # macOS
 .DS_Store
+
+# Scene backups made by Tools > Ashen Menu > Rebuild Scenes
+/[Aa]ssets/_Project/Scenes/Backup/
+/[Aa]ssets/_Project/Scenes/Backup.meta
