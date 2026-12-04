@@ -35,6 +35,16 @@ namespace AshenMenu
             public bool silence;
             [Tooltip("Звук в начале кадра")]
             public AudioClip sound;
+
+            [Header("Карта: шаги завоеваний")]
+            [Tooltip("Следующие состояния карты по порядку. Каждое «растекается» поверх предыдущего, пока идёт текст")]
+            public Sprite[] stages;
+            [Tooltip("Карта раскрытия: в каналах R, G, B, A — когда закрашивается каждый пиксель на шагах 1–4")]
+            public Texture2D revealMap;
+            [Tooltip("Сколько секунд растекается один шаг")]
+            public float stageSeconds = 1.3f;
+            [Tooltip("Пауза между шагами")]
+            public float stagePause = 0.3f;
         }
 
         public string menuScene = "MainMenu";
@@ -46,6 +56,9 @@ namespace AshenMenu
         public Image image;
         public CanvasGroup imageGroup;
         public Image frostOverlay;
+        [Tooltip("Картинка поверх иллюстрации для шагов карты (шейдер UI/MapReveal)")]
+        public Image revealImage;
+        public Shader revealShader;
         public Text centerText;
         public Text bottomText;
         public CanvasGroup bottomBox;
@@ -69,6 +82,8 @@ namespace AshenMenu
         Vector2[] flakeVelocity;
         float snowAlpha, snowTarget;
         CanvasGroup snowGroup;
+        Material revealMaterial;
+        bool stagesPlaying, skipStages;
 
         IEnumerator Start()
         {
@@ -132,6 +147,10 @@ namespace AshenMenu
             bool hasImage = shot.image != null;
             yield return SwapImage(shot);
 
+            // Карта: шаги завоеваний растекаются, пока печатается и висит текст
+            if (hasImage && shot.stages != null && shot.stages.Length > 0)
+                StartCoroutine(PlayStages(shot));
+
             Text target = hasImage ? bottomText : centerText;
             if (hasImage && bottomBox != null) StartCoroutine(Tween.Run(0.5f, k => bottomBox.alpha = Mathf.Max(bottomBox.alpha, k)));
             if (!hasImage && bottomBox != null && bottomBox.alpha > 0f) StartCoroutine(FadeGroup(bottomBox, 0f, 0.4f));
@@ -144,8 +163,73 @@ namespace AshenMenu
             {
                 yield return Type(target, Loc.T(shot.text));
                 yield return WaitOrAdvance(shot.hold + shot.text.Length * readTimePerChar);
-                yield return FadeText(target, 0.5f);
             }
+
+            // Кадр не уходит, пока карта не дорастёт; нажатие — сразу последнее состояние
+            while (stagesPlaying && !leaving)
+            {
+                if (advance) { advance = false; skipStages = true; }
+                yield return null;
+            }
+
+            if (!string.IsNullOrEmpty(shot.text))
+                yield return FadeText(target, 0.5f);
+        }
+
+        // ---------- карта: шаги завоеваний
+
+        IEnumerator PlayStages(Shot shot)
+        {
+            if (revealImage == null || revealShader == null || shot.revealMap == null)
+            {
+                // Без шейдера — просто последнее состояние карты
+                image.sprite = shot.stages[shot.stages.Length - 1];
+                yield break;
+            }
+
+            stagesPlaying = true;
+            skipStages = false;
+            if (revealMaterial == null)
+                revealMaterial = new Material(revealShader);
+            revealMaterial.SetTexture("_RevealTex", shot.revealMap);
+            revealMaterial.SetFloat("_Progress", -1f);
+            revealImage.material = revealMaterial;
+            revealImage.preserveAspect = true;
+            revealImage.enabled = true;
+
+            float soft = revealMaterial.GetFloat("_Softness");
+            float edge = revealMaterial.GetFloat("_EdgeWidth");
+
+            // Дать карте показаться, прежде чем она начнёт меняться
+            for (float t = 0f; t < 0.4f && !skipStages && !leaving; t += Time.unscaledDeltaTime)
+                yield return null;
+
+            int count = Mathf.Min(shot.stages.Length, 4);
+            for (int k = 0; k < count && !leaving; k++)
+            {
+                revealImage.sprite = shot.stages[k];
+                revealMaterial.SetVector("_Channel", new Vector4(k == 0 ? 1 : 0, k == 1 ? 1 : 0, k == 2 ? 1 : 0, k == 3 ? 1 : 0));
+
+                for (float t = 0f; t < shot.stageSeconds && !skipStages && !leaving; t += Time.unscaledDeltaTime)
+                {
+                    float e = Tween.EaseInOutSine(t / shot.stageSeconds);
+                    revealMaterial.SetFloat("_Progress", Mathf.Lerp(-soft, 1f + edge, e));
+                    yield return null;
+                }
+
+                // Шаг закончен: новое состояние становится основой, верхний слой прячется
+                image.sprite = shot.stages[k];
+                revealMaterial.SetFloat("_Progress", -1f);
+
+                if (k < count - 1)
+                    for (float t = 0f; t < shot.stagePause && !skipStages && !leaving; t += Time.unscaledDeltaTime)
+                        yield return null;
+            }
+
+            if (skipStages)
+                image.sprite = shot.stages[count - 1];
+            revealImage.enabled = false;
+            stagesPlaying = false;
         }
 
         // ---------- картинка и её движение

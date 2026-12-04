@@ -67,6 +67,20 @@ namespace AshenMenu.EditorTools
             BuildAll(true);
         }
 
+        // Только пролог: сцена главного меню (и правки в ней вручную) не трогается
+        [UnityEditor.MenuItem("Tools/Ashen Menu/Rebuild Prologue Only", false, 2)]
+        public static void RebuildPrologueOnly()
+        {
+            if (EditorApplication.isPlaying) { Debug.LogWarning("[AshenMenu] Leave Play mode before rebuilding the prologue."); return; }
+            var active = EditorSceneManager.GetActiveScene();
+            if (active.isDirty && !string.IsNullOrEmpty(active.path)) EditorSceneManager.SaveScene(active);
+            EnsureImportSettings();
+            LoadFonts();
+            BuildPrologueScene();
+            EditorSceneManager.OpenScene(PrologueScenePath);
+            Debug.Log("[AshenMenu] Prologue rebuilt: " + PrologueScenePath);
+        }
+
         [UnityEditor.MenuItem("Tools/Ashen Menu/Delete Save Files and Settings", false, 20)]
         public static void ClearPrefs()
         {
@@ -108,6 +122,8 @@ namespace AshenMenu.EditorTools
             foreach (var g in guids)
             {
                 var path = AssetDatabase.GUIDToAssetPath(g);
+                // Не спрайты нарочно: текстуры 3D-моделей и служебные карты (карта растекания пролога)
+                if (path.StartsWith(Art + "Models/") || path.Contains("_Reveal")) continue;
                 if (AssetImporter.GetAtPath(path) is TextureImporter ti && ti.textureType != TextureImporterType.Sprite)
                 {
                     AshenAssetImporter.Configure(ti, path);

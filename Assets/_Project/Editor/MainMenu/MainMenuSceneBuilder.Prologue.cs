@@ -35,6 +35,14 @@ namespace AshenMenu.EditorTools
             Stretch(image.rectTransform);
             image.preserveAspect = true;
             ctrl.image = image;
+            // Слой поверх иллюстрации: шаги карты завоеваний «растекаются» по ней (шейдер UI/MapReveal)
+            var reveal = Img(frame.transform, "Map Reveal", null, Color.white);
+            Stretch(reveal.rectTransform);
+            reveal.preserveAspect = true;
+            reveal.enabled = false;
+            ctrl.revealImage = reveal;
+            ctrl.revealShader = Shader.Find("UI/MapReveal");
+            if (ctrl.revealShader == null) Debug.LogWarning("[AshenMenu] Shader UI/MapReveal not found (Assets/_Project/Shaders/UI_MapReveal.shader)");
             var frost = Img(frame.transform, "Frost", S("Overlay/Vignette.png"), new Color(0.85f, 0.92f, 1f, 0f));
             Stretch(frost.rectTransform);
             ctrl.frostOverlay = frost;
@@ -85,7 +93,10 @@ namespace AshenMenu.EditorTools
                 new Shot { text = "Я служил королю, который не проиграл ни одной войны.", hold = 2.5f },
                 new Shot { image = P("Prologue_01_Banner.jpg"), motion = CamMove.PanRight, hold = 2f,
                     text = "Он брал города без осад: открывал им ворота словом, а если слово не помогало — мечом. Его любила половина королевства. Другая половина боялась. Он считал, что это одно и то же." },
-                new Shot { image = P("Prologue_02_Map.jpg"), motion = CamMove.ZoomIn, hold = 2f, text = "Говорили, ему помогает само небо." },
+                // Карта: королевство растёт — три завоевания одно за другим растекаются красным по карте
+                new Shot { image = P("Prologue_Map_01.png"), motion = CamMove.ZoomIn, hold = 2f, text = "Говорили, ему помогает само небо.",
+                    stages = new[] { P("Prologue_Map_02.png"), P("Prologue_Map_03.png"), P("Prologue_Map_04.png") },
+                    revealMap = T("Prologue/Prologue_Map_Reveal.png"), stageSeconds = 1.3f, stagePause = 0.3f },
                 new Shot { image = P("Prologue_03_Sky.png"), flash = true },
                 new Shot { image = P("Prologue_03_Sky.png"), motion = CamMove.ZoomOut, hold = 2.5f, text = "Небо молчало." },
                 new Shot { silence = true, snow = true, hold = 4f, sound = A("SFX/Cup_Fall.wav") },
