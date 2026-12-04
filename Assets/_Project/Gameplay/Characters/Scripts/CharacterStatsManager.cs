@@ -49,6 +49,20 @@ namespace SG {
 
         public bool isDead;
 
+        // Серафима: кто нанёс последний удар (пишет TakeDamageEffect / TakeBlockedDamageEffect)
+        [HideInInspector] public CharacterManager lastAttacker;
+
+        // Серафима: смерть персонажа (кто погиб, кто добил). Вызывает EnemyStatsManager.HandleDeath
+        public static event System.Action<CharacterStatsManager, CharacterManager> Died;
+
+        // Серафима: если задано и вернуло true — смерть отменяется (персонаж сам восстановил здоровье)
+        public System.Func<bool> deathGuard;
+
+        protected void RaiseDied()
+        {
+            Died?.Invoke(this, lastAttacker);
+        }
+
         // EP103: звук получения урона
         CharacterSoundFXManager characterSoundFXManager;
         bool soundFXManagerSearched;

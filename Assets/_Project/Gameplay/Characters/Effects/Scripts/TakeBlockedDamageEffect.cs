@@ -36,6 +36,9 @@ namespace SG {
             if (character.isInvulnerable)
                 return;
 
+            if (characterCausingDamage != null)
+                stats.lastAttacker = characterCausingDamage;
+
             CalculateDamage(stats);
 
             CharacterCombatManager combat = character.characterCombatManager;

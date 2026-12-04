@@ -63,6 +63,9 @@ namespace SG {
             if (playerManager.itemInteractableGameObject != null)
                 playerManager.itemInteractableGameObject.SetActive(true);
 
+            // Задания: «предмет подобран» (Серафима / задания)
+            GameEvents.PickedUp(weapon != null ? weapon.itemName : name, gameObject);
+
             Destroy(gameObject);
         }
     }

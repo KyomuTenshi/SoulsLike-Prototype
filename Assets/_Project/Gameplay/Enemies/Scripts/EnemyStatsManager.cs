@@ -73,6 +73,15 @@ namespace SG {
 
         private void HandleDeath()
         {
+            // Серафима не умирает: вместо смерти — оглушение (SeraphimaBrain)
+            if (deathGuard != null && deathGuard())
+            {
+                isDead = false;
+                UpdateHealthBar();
+                return;
+            }
+
+            RaiseDied();
             currentHealth = 0;
             enemyAnimatorManager.PlayTargetAnimation("Death_02", true);
             isDead = true;

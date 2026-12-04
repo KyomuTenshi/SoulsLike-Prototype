@@ -58,6 +58,9 @@ namespace SG {
                 return;
             }
 
+            if (characterCausingDamage != null)
+                stats.lastAttacker = characterCausingDamage;
+
             CalculateDamage();
             CalculatePoise(stats);
             PlayBloodSplatter(character);

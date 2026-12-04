@@ -28,6 +28,14 @@ namespace SG {
 
         AudioSource audioSource;
 
+        // Последняя точка доступа, у которой был игрок: здесь он появится после смерти (PlayerRespawn)
+        public static BonfireInteractable LastUsed { get; private set; }
+
+        // Куда ставить игрока при возрождении
+        public Vector3 RespawnPosition => bonfireTeleportTransform != null
+            ? bonfireTeleportTransform.position
+            : transform.position + transform.forward * 1.5f;
+
         private void Awake()
         {
             if (fireFX == null)
@@ -60,6 +68,8 @@ namespace SG {
 
         public override void Interact(PlayerManager playerManager)
         {
+            LastUsed = this;
+
             if (hasBeenActivated)
             {
                 RestAndSave(playerManager);
