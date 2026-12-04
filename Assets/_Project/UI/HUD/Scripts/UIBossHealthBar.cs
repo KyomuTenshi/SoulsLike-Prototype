@@ -23,7 +23,9 @@ namespace SG {
 
         public void SetBossName(string name)
         {
-            bossName.text = Loc.T(name);
+            // Заглавными вразрядку: «Х Р А Н И Т Е Л Ь   Р У И Н» (между словами — тройной пробел)
+            string upper = Loc.T(name).ToUpperInvariant();
+            bossName.text = string.Join("   ", System.Array.ConvertAll(upper.Split(' '), w => string.Join(" ", w.ToCharArray())));
         }
 
         public void SetUIHealthBarToActive()

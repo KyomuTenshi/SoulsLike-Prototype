@@ -200,16 +200,27 @@ namespace SG
         static void BuildVitality(Transform root)
         {
             GameObject group = Node("Vitality", root);
-            Place(R(group), TopLeft, TopLeft, new Vector2(20f, -20f), new Vector2(720f, 170f));
+            // Раскладка — как настроено вручную в сцене (блок отодвинут от края, портрет крупнее и отражён)
+            Place(R(group), TopLeft, TopLeft, new Vector2(60f, -60f), new Vector2(720f, 170f));
             Transform g = group.transform;
 
             Image portrait = Img(g, "Portrait (Game/Portrait_Player)", G("Portrait_Player"), Color.white);
             portrait.preserveAspect = true;
-            Place(portrait.rectTransform, TopLeft, Center, new Vector2(128f, -84f), new Vector2(190f, 190f));
+            Place(portrait.rectTransform, TopLeft, Center, new Vector2(120f, -80f), new Vector2(220f, 220f));
+            portrait.rectTransform.localRotation = Quaternion.Euler(0f, 180f, 0f); // зеркально
 
-            Slider health = BuildStatusBar(g, "Health Bar", new Vector2(202f, -104f), new Vector2(400f, 18f), new Color32(126, 206, 96, 255));
+            // Здоровье: тонкая полоса в серебряной рамке, зелёная заливка с текстурой (стиль Drakengard 3 UI)
+            Slider health = BuildFramedBar(g, "Health Bar", TopLeft, Left, new Vector2(199f, -114f), new Vector2(400f, 18f),
+                new Color32(126, 206, 96, 255), 1f, 4f);
             health.value = 100;
             health.gameObject.AddComponent<HealthBar>();
+
+            // Над концом полосы — карточка Серафимы; видна, только когда она в отряде (PartyMemberCardUI)
+            Image card = Img(g, "Party Seraphima (Game/HUD_Companion_Seraphima)", G("HUD_Companion_Seraphima"), Color.white);
+            card.preserveAspect = true;
+            Place(card.rectTransform, TopLeft, TopLeft, new Vector2(533f, -25f), new Vector2(64f, 80f));
+            card.gameObject.AddComponent<CanvasGroup>();
+            card.gameObject.AddComponent<PartyMemberCardUI>();
         }
 
         // Полоска блока здоровья: тёмная подложка с серебряной рамкой (9-slice) и тонированная заливка
@@ -485,16 +496,21 @@ namespace SG
                 return null;
             }
 
-            Vector4 border = name == "Bar_Track" ? new Vector4(6, 6, 6, 6) : Vector4.zero;
-            // Портрет без сжатия — чтобы рисунок не мылился
-            TextureImporterCompression compression = name.StartsWith("Portrait") ? TextureImporterCompression.Uncompressed : importer.textureCompression;
-            if (importer.textureType != TextureImporterType.Sprite || importer.spriteBorder != border || importer.mipmapEnabled || importer.textureCompression != compression)
+            Vector4 border = name == "Bar_Track" || name == "HUD_Bar_Frame" ? new Vector4(6, 6, 6, 6) : Vector4.zero;
+            // Портрет и тонкий арт HUD без сжатия — чтобы не мылились
+            TextureImporterCompression compression = name.StartsWith("Portrait") || name.StartsWith("HUD_") ? TextureImporterCompression.Uncompressed : importer.textureCompression;
+            // Портреты сильно уменьшаются на экране: без мип-мапов края идут «лесенкой»
+            bool mips = name.StartsWith("Portrait") || name == "HUD_Companion_Seraphima";
+            FilterMode filter = mips ? FilterMode.Trilinear : FilterMode.Bilinear;
+            if (importer.textureType != TextureImporterType.Sprite || importer.spriteBorder != border || importer.mipmapEnabled != mips
+                || importer.textureCompression != compression || importer.filterMode != filter)
             {
                 importer.textureCompression = compression;
                 importer.textureType = TextureImporterType.Sprite;
                 importer.spriteImportMode = SpriteImportMode.Single;
                 importer.alphaIsTransparency = true;
-                importer.mipmapEnabled = false;
+                importer.mipmapEnabled = mips;
+                importer.filterMode = filter;
                 importer.spriteBorder = border;
                 importer.SaveAndReimport();
             }
