@@ -160,7 +160,7 @@ namespace SG {
             // Удар прервали (урон) — подшаг тоже. Флаг берётся из аниматора:
             // поле isInteracting у персонажа обновится только в следующем кадре
             Animator animator = character.characterAnimatorManager != null ? character.characterAnimatorManager.anim : null;
-            if (animator != null && !animator.GetBool("isInteracting"))
+            if (animator != null && !animator.GetBool(AnimatorParams.IsInteracting))
             {
                 lungeTimer = 0;
                 return;

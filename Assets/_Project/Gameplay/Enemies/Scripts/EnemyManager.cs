@@ -77,24 +77,24 @@ namespace SG {
             if (companion != null)
                 distanceFromCompanion = Vector3.Distance(companion.transform.position, transform.position);
 
-            isRotatingWithRootMotion = enemyAnimatorManager.anim.GetBool("isRotatingWithRootMotion");
-            isPhaseShifting = enemyAnimatorManager.anim.GetBool("isPhaseShifting");
-            canRotate = enemyAnimatorManager.anim.GetBool("canRotate");
-            isInteracting = enemyAnimatorManager.anim.GetBool("isInteracting");
-            isInvulnerable = enemyAnimatorManager.anim.GetBool("isInvulnerable");
-            canDoCombo = enemyAnimatorManager.anim.GetBool("canDoCombo");
-            isUsingRightHand = enemyAnimatorManager.anim.GetBool("isUsingRightHand");
-            isUsingLeftHand = enemyAnimatorManager.anim.GetBool("isUsingLeftHand");
-            isAttacking = enemyAnimatorManager.anim.GetBool("isAttacking");
-            enemyAnimatorManager.anim.SetBool("isBlocking", isBlocking);
+            isRotatingWithRootMotion = enemyAnimatorManager.anim.GetBool(AnimatorParams.IsRotatingWithRootMotion);
+            isPhaseShifting = enemyAnimatorManager.anim.GetBool(AnimatorParams.IsPhaseShifting);
+            canRotate = enemyAnimatorManager.anim.GetBool(AnimatorParams.CanRotate);
+            isInteracting = enemyAnimatorManager.anim.GetBool(AnimatorParams.IsInteracting);
+            isInvulnerable = enemyAnimatorManager.anim.GetBool(AnimatorParams.IsInvulnerable);
+            canDoCombo = enemyAnimatorManager.anim.GetBool(AnimatorParams.CanDoCombo);
+            isUsingRightHand = enemyAnimatorManager.anim.GetBool(AnimatorParams.IsUsingRightHand);
+            isUsingLeftHand = enemyAnimatorManager.anim.GetBool(AnimatorParams.IsUsingLeftHand);
+            isAttacking = enemyAnimatorManager.anim.GetBool(AnimatorParams.IsAttacking);
+            enemyAnimatorManager.anim.SetBool(AnimatorParams.IsBlocking, isBlocking);
         }
 
         // У врага флаги рук читаются из аниматора каждый кадр, поэтому новое значение пишется и туда (как у игрока)
         public override void UpdateWhichHandCharacterIsUsing(bool usingRightHand)
         {
             base.UpdateWhichHandCharacterIsUsing(usingRightHand);
-            enemyAnimatorManager.anim.SetBool("isUsingRightHand", isUsingRightHand);
-            enemyAnimatorManager.anim.SetBool("isUsingLeftHand", isUsingLeftHand);
+            enemyAnimatorManager.anim.SetBool(AnimatorParams.IsUsingRightHand, isUsingRightHand);
+            enemyAnimatorManager.anim.SetBool(AnimatorParams.IsUsingLeftHand, isUsingLeftHand);
         }
 
         // NavMeshAgent — дочерний объект врага и сдвигается сам при SetDestination. Сброс в конце кадра

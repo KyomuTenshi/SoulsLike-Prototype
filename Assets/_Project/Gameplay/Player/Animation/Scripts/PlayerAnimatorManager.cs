@@ -128,7 +128,7 @@ namespace SG {
             // Окно комбо и коллайдер оружия выключаются событиями в конце клипа атаки. Если атаку прервал
             // урон, события не срабатывали: меч оставался «включённым» и бил врага при касании,
             // а canDoCombo = true позволял атаковать посреди ролла.
-            anim.SetBool("canDoCombo", false);
+            anim.SetBool(AnimatorParams.CanDoCombo, false);
             if (weaponSlotManager != null)
             {
                 weaponSlotManager.CloseDamageCollider();
@@ -137,7 +137,7 @@ namespace SG {
 
             // Во время действий поворот запрещён (ролл, урон, каст). canRotate = true — для действий,
             // во время которых можно поворачиваться (блок), как в туториале.
-            anim.SetBool("canRotate", canRotate);
+            anim.SetBool(AnimatorParams.CanRotate, canRotate);
             if (characterManager != null)
                 characterManager.canRotate = canRotate;
 

@@ -155,7 +155,7 @@ namespace SG {
         {
             // EP115: удар нанесён (или прерван) — замаха больше нет
             if (animator != null)
-                animator.SetBool("isAttacking", false);
+                animator.SetBool(AnimatorParams.IsAttacking, false);
 
             // EP139: после удара атаку можно прервать кувырком. В туториале — отдельное событие EnableCanRoll
             // в каждом клипе атаки; здесь окно открывается вместе с закрытием коллайдера удара (событие уже есть во всех атаках)

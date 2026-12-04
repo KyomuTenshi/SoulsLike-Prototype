@@ -50,7 +50,7 @@ namespace SG {
             {
                 // Атаку прервали (урон, парирование) и окно комбо так и не открылось: без этого враг
                 // навсегда оставался бы в этом состоянии
-                if (!enemyAnimatorManager.anim.GetBool("isInteracting"))
+                if (!enemyAnimatorManager.anim.GetBool(AnimatorParams.IsInteracting))
                 {
                     ResetStateFlags();
                     return rotateTowardsTargetState;
@@ -65,8 +65,8 @@ namespace SG {
 
         private void AttackTarget(EnemyAnimatorManager enemyAnimatorManager, EnemyManager enemy)
         {
-            enemyAnimatorManager.anim.SetFloat("Vertical", 0);
-            enemyAnimatorManager.anim.SetFloat("Horizontal", 0);
+            enemyAnimatorManager.anim.SetFloat(AnimatorParams.Vertical, 0);
+            enemyAnimatorManager.anim.SetFloat(AnimatorParams.Horizontal, 0);
             currentAttack.PerformAttackAction(enemy);
             enemy.currentRecoveryTime = currentAttack.recoveryTime;
             // Пока идёт восстановление, враг двигается root motion атаки (EnemyAnimatorManager.OnAnimatorMove)

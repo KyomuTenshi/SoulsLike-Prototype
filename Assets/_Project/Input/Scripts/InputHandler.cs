@@ -221,7 +221,7 @@ namespace SG {
             hold_rt_Input = rtPressed;
             // EP102: замах длится, пока кнопка зажата: отпустил — аниматор переходит к удару
             if (playerManager.characterAnimatorManager != null)
-                playerManager.characterAnimatorManager.anim.SetBool("isChargingAttack", hold_rt_Input);
+                playerManager.characterAnimatorManager.anim.SetBool(AnimatorParams.IsChargingAttack, hold_rt_Input);
 
             if (tap_rt_Input)
             {

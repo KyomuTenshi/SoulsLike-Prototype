@@ -131,7 +131,7 @@ namespace SG {
             // EP115: удар нанесён (или прерван) — замаха больше нет
             Animator animator = GetComponent<Animator>();
             if (animator != null)
-                animator.SetBool("isAttacking", false);
+                animator.SetBool(AnimatorParams.IsAttacking, false);
 
             if (rightHandDamageCollider != null)
                 rightHandDamageCollider.DisableDamageCollider();

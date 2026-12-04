@@ -46,13 +46,13 @@ namespace SG {
             {
                 animator.PlayTargetAnimation(combat.oh_heavy_attack_01, true, false, true);
                 combat.lastAttack = combat.oh_heavy_attack_01;
-                animator.anim.SetBool("isAttacking", true);
+                animator.anim.SetBool(AnimatorParams.IsAttacking, true);
             }
             else if (character.isUsingRightHand)
             {
                 animator.PlayTargetAnimation(combat.oh_heavy_attack_01, true);
                 combat.lastAttack = combat.oh_heavy_attack_01;
-                animator.anim.SetBool("isAttacking", true);
+                animator.anim.SetBool(AnimatorParams.IsAttacking, true);
             }
         }
 
@@ -65,13 +65,13 @@ namespace SG {
             {
                 animator.PlayTargetAnimation(combat.oh_jumping_attack_01, true, false, true);
                 combat.lastAttack = combat.oh_jumping_attack_01;
-                animator.anim.SetBool("isAttacking", true);
+                animator.anim.SetBool(AnimatorParams.IsAttacking, true);
             }
             else if (character.isUsingRightHand)
             {
                 animator.PlayTargetAnimation(combat.oh_jumping_attack_01, true);
                 combat.lastAttack = combat.oh_jumping_attack_01;
-                animator.anim.SetBool("isAttacking", true);
+                animator.anim.SetBool(AnimatorParams.IsAttacking, true);
             }
         }
 
@@ -80,7 +80,7 @@ namespace SG {
             CharacterAnimatorManager animator = character.characterAnimatorManager;
             CharacterCombatManager combat = character.characterCombatManager;
 
-            animator.anim.SetBool("canDoCombo", false);
+            animator.anim.SetBool(AnimatorParams.CanDoCombo, false);
 
             // Левой рукой — та же цепочка, отзеркаленная
             bool mirror = character.isUsingLeftHand;
@@ -89,19 +89,19 @@ namespace SG {
             {
                 animator.PlayTargetAnimation(combat.oh_heavy_attack_02, true, false, mirror);
                 combat.lastAttack = combat.oh_heavy_attack_02;
-                animator.anim.SetBool("isAttacking", true);
+                animator.anim.SetBool(AnimatorParams.IsAttacking, true);
             }
             else if (combat.lastAttack == combat.oh_heavy_attack_02)
             {
                 animator.PlayTargetAnimation(combat.oh_heavy_attack_03, true, false, mirror);
                 combat.lastAttack = combat.oh_heavy_attack_03;
-                animator.anim.SetBool("isAttacking", true);
+                animator.anim.SetBool(AnimatorParams.IsAttacking, true);
             }
             else if (combat.lastAttack == combat.oh_heavy_attack_03)
             {
                 animator.PlayTargetAnimation(combat.oh_heavy_attack_04, true, false, mirror);
                 combat.lastAttack = combat.oh_heavy_attack_04;
-                animator.anim.SetBool("isAttacking", true);
+                animator.anim.SetBool(AnimatorParams.IsAttacking, true);
             }
         }
     }

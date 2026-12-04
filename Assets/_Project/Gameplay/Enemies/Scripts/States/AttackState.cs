@@ -41,7 +41,7 @@ namespace SG {
                 // Атаку прервали (урон, парирование) и окно комбо так и не открылось: без этого враг
                 // навсегда оставался бы в AttackState. isInteracting читаем из аниматора — поле в EnemyManager
                 // обновится только в следующем Update, а анимацию мы могли запустить в этом же тике.
-                if (!enemyAnimatorManager.anim.GetBool("isInteracting"))
+                if (!enemyAnimatorManager.anim.GetBool(AnimatorParams.IsInteracting))
                 {
                     willDoComboOnNextAttack = false;
                     currentAttack = null;
@@ -59,11 +59,11 @@ namespace SG {
 
         private void AttackTarget(EnemyAnimatorManager enemyAnimatorManager, EnemyManager enemyManager)
         {
-            enemyAnimatorManager.anim.SetFloat("Vertical", 0);
-            enemyAnimatorManager.anim.SetFloat("Horizontal", 0);
+            enemyAnimatorManager.anim.SetFloat(AnimatorParams.Vertical, 0);
+            enemyAnimatorManager.anim.SetFloat(AnimatorParams.Horizontal, 0);
             // Какой рукой бьёт атака: OpenDamageCollider включит коллайдер этой руки
-            enemyAnimatorManager.anim.SetBool("isUsingRightHand", currentAttack.isRightHandedAction);
-            enemyAnimatorManager.anim.SetBool("isUsingLeftHand", !currentAttack.isRightHandedAction);
+            enemyAnimatorManager.anim.SetBool(AnimatorParams.IsUsingRightHand, currentAttack.isRightHandedAction);
+            enemyAnimatorManager.anim.SetBool(AnimatorParams.IsUsingLeftHand, !currentAttack.isRightHandedAction);
             enemyAnimatorManager.PlayTargetAnimation(currentAttack.actionAnimation, true);
             enemyManager.currentRecoveryTime = currentAttack.recoveryTime;
             // Пока идёт восстановление, враг двигается root motion атаки (EnemyAnimatorManager.OnAnimatorMove)
@@ -75,8 +75,8 @@ namespace SG {
         {
             willDoComboOnNextAttack = false;
             // Какой рукой бьёт атака: OpenDamageCollider включит коллайдер этой руки
-            enemyAnimatorManager.anim.SetBool("isUsingRightHand", currentAttack.isRightHandedAction);
-            enemyAnimatorManager.anim.SetBool("isUsingLeftHand", !currentAttack.isRightHandedAction);
+            enemyAnimatorManager.anim.SetBool(AnimatorParams.IsUsingRightHand, currentAttack.isRightHandedAction);
+            enemyAnimatorManager.anim.SetBool(AnimatorParams.IsUsingLeftHand, !currentAttack.isRightHandedAction);
             enemyAnimatorManager.PlayTargetAnimation(currentAttack.actionAnimation, true);
             // В туториале здесь только комментарий "SET COOL DOWN TIME": восстановление после второго удара
             enemyManager.currentRecoveryTime = currentAttack.recoveryTime;

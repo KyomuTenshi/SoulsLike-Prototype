@@ -14,7 +14,7 @@ namespace SG {
             CharacterStatsManager hostStats = aiCharacter.companion != null ? aiCharacter.companion.characterStatsManager : null;
             if (aiCharacter.companion == null || (hostStats != null && hostStats.isDead))
             {
-                anim.SetFloat("Vertical", 0, 0.1f, Time.deltaTime);
+                anim.SetFloat(AnimatorParams.Vertical, 0, 0.1f, Time.deltaTime);
                 return idleState;
             }
 
@@ -23,14 +23,14 @@ namespace SG {
 
             if (aiCharacter.isPreformingAction)
             {
-                anim.SetFloat("Vertical", 0, 0.1f, Time.deltaTime);
+                anim.SetFloat(AnimatorParams.Vertical, 0, 0.1f, Time.deltaTime);
                 return this;
             }
 
             // Добежал — останавливается и снова ищет врагов
             if (aiCharacter.distanceFromCompanion <= aiCharacter.returnDistanceFromCompanion)
             {
-                anim.SetFloat("Vertical", 0, 0.1f, Time.deltaTime);
+                anim.SetFloat(AnimatorParams.Vertical, 0, 0.1f, Time.deltaTime);
                 return idleState;
             }
 
@@ -41,8 +41,8 @@ namespace SG {
             RotateAlongNavMeshPath(aiCharacter, aiCharacter.companion.transform.position);
 
             // В туториале бежит, только пока дальше maxDistanceFromCompanion; здесь — до самого хозяина
-            anim.SetFloat("Vertical", 1, 0.1f, Time.deltaTime);
-            anim.SetFloat("Horizontal", 0, 0.1f, Time.deltaTime);
+            anim.SetFloat(AnimatorParams.Vertical, 1, 0.1f, Time.deltaTime);
+            anim.SetFloat(AnimatorParams.Horizontal, 0, 0.1f, Time.deltaTime);
             return this;
         }
     }

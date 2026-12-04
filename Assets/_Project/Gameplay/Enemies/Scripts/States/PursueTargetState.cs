@@ -36,15 +36,15 @@ namespace SG {
 
             if (enemyManager.isPreformingAction)
             {
-                enemyAnimatorManager.anim.SetFloat("Vertical", 0, 0.1f, Time.deltaTime);
+                enemyAnimatorManager.anim.SetFloat(AnimatorParams.Vertical, 0, 0.1f, Time.deltaTime);
                 return this;
             }
 
             if (distanceFromTarget > enemyManager.maximumAggroRadius)
             {
-                enemyAnimatorManager.anim.SetFloat("Vertical", 1, 0.1f, Time.deltaTime);
+                enemyAnimatorManager.anim.SetFloat(AnimatorParams.Vertical, 1, 0.1f, Time.deltaTime);
                 // Кружение из боевой стойки не должно продолжаться в погоне
-                enemyAnimatorManager.anim.SetFloat("Horizontal", 0, 0.1f, Time.deltaTime);
+                enemyAnimatorManager.anim.SetFloat(AnimatorParams.Horizontal, 0, 0.1f, Time.deltaTime);
             }
 
             if (distanceFromTarget <= enemyManager.maximumAggroRadius)

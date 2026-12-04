@@ -21,15 +21,15 @@ namespace SG {
         public override State Tick(EnemyManager enemyManager, EnemyStatsManager enemyStats, EnemyAnimatorManager enemyAnimatorManager)
         {
             float distanceFromTarget = Vector3.Distance(enemyManager.currentTarget.transform.position, enemyManager.transform.position);
-            enemyAnimatorManager.anim.SetFloat("Vertical", verticalMovementValue, 0.2f, Time.deltaTime);
-            enemyAnimatorManager.anim.SetFloat("Horizontal", horizontalMovementValue, 0.2f, Time.deltaTime);
+            enemyAnimatorManager.anim.SetFloat(AnimatorParams.Vertical, verticalMovementValue, 0.2f, Time.deltaTime);
+            enemyAnimatorManager.anim.SetFloat(AnimatorParams.Horizontal, horizontalMovementValue, 0.2f, Time.deltaTime);
             attackState.hasPerformedAttack = false;
 
             // Пока враг в анимации (урон, Parried, Riposted), стойка ничего не решает
             if (enemyManager.isInteracting)
             {
-                enemyAnimatorManager.anim.SetFloat("Vertical", 0);
-                enemyAnimatorManager.anim.SetFloat("Horizontal", 0);
+                enemyAnimatorManager.anim.SetFloat(AnimatorParams.Vertical, 0);
+                enemyAnimatorManager.anim.SetFloat(AnimatorParams.Horizontal, 0);
                 return this;
             }
 
@@ -53,6 +53,11 @@ namespace SG {
             enemyManager.navMeshAgent.transform.localPosition = Vector3.zero;
             enemyManager.navMeshAgent.transform.localRotation = Quaternion.identity;
 
+            // Удар выбирается заранее, пока враг восстанавливается. Если цель за это время отошла или ушла вбок,
+            // удар пришёлся бы по воздуху — выбираем заново, когда цель снова окажется в досягаемости
+            if (attackState.currentAttack != null && !IsInReach(enemyManager, attackState.currentAttack))
+                attackState.currentAttack = null;
+
             if (enemyManager.currentRecoveryTime <= 0 && attackState.currentAttack != null)
             {
                 randomDestinationSet = false;
@@ -64,6 +69,17 @@ namespace SG {
             }
 
             return this;
+        }
+
+        protected bool IsInReach(EnemyManager enemyManager, EnemyAttackAction attack)
+        {
+            Vector3 toTarget = enemyManager.currentTarget.transform.position - enemyManager.transform.position;
+            float distance = toTarget.magnitude;
+            toTarget.y = 0;
+            float angle = Vector3.Angle(toTarget, enemyManager.transform.forward);
+            return distance <= attack.maximumDistanceNeededToAttack
+                && distance >= attack.minimumDistanceNeededToAttack
+                && angle <= attack.maximumAttackAngle;
         }
 
         private void HandleRotateTowardsTarget(EnemyManager enemyManager)

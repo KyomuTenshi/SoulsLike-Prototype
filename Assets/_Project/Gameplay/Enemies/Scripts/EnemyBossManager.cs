@@ -70,8 +70,8 @@ namespace SG {
         public void ShiftToSecondPhase()
         {
             //PLAY AN ANIMATION W/ AN EVENT THAT TRIGGERS PARTICLE FX/WEAPON FX
-            enemyAnimatorManager.anim.SetBool("isInvulnerable", true);
-            enemyAnimatorManager.anim.SetBool("isPhaseShifting", true);
+            enemyAnimatorManager.anim.SetBool(AnimatorParams.IsInvulnerable, true);
+            enemyAnimatorManager.anim.SetBool(AnimatorParams.IsPhaseShifting, true);
             enemyAnimatorManager.PlayTargetAnimation("Phase Shift", true);
             //SWITCH ATTACK ACTIONS
             bossCombatStanceState.hasPhaseShifted = true;

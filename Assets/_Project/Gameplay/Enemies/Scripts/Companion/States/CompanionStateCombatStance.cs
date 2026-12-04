@@ -41,15 +41,15 @@ namespace SG {
             if (enemy.currentTarget == null || enemy.currentTarget.isDead)
             {
                 enemy.currentTarget = null;
-                anim.SetFloat("Vertical", 0);
-                anim.SetFloat("Horizontal", 0);
+                anim.SetFloat(AnimatorParams.Vertical, 0);
+                anim.SetFloat(AnimatorParams.Horizontal, 0);
                 return idleState;
             }
 
             if (enemy.isInteracting)
             {
-                anim.SetFloat("Vertical", 0);
-                anim.SetFloat("Horizontal", 0);
+                anim.SetFloat(AnimatorParams.Vertical, 0);
+                anim.SetFloat(AnimatorParams.Horizontal, 0);
                 return this;
             }
 
@@ -86,15 +86,15 @@ namespace SG {
             else if (distanceFromTarget < preferredDistance - distanceTolerance)
                 vertical = -0.6f;
 
-            anim.SetFloat("Vertical", vertical, 0.2f, Time.deltaTime);
-            anim.SetFloat("Horizontal", vertical == 0f ? 0.4f : 0f, 0.2f, Time.deltaTime);
+            anim.SetFloat(AnimatorParams.Vertical, vertical, 0.2f, Time.deltaTime);
+            anim.SetFloat(AnimatorParams.Horizontal, vertical == 0f ? 0.4f : 0f, 0.2f, Time.deltaTime);
 
             float angle = Vector3.Angle(enemy.transform.forward, toTarget);
             if (caster != null && attackSpell != null && Time.time >= nextCastTime && angle <= castAngle)
             {
                 nextCastTime = Time.time + castCooldown;
-                anim.SetFloat("Vertical", 0);
-                anim.SetFloat("Horizontal", 0);
+                anim.SetFloat(AnimatorParams.Vertical, 0);
+                anim.SetFloat(AnimatorParams.Horizontal, 0);
                 caster.Cast(attackSpell, enemy.currentTarget.GetComponent<CharacterManager>());
             }
 

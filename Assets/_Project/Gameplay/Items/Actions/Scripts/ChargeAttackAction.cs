@@ -39,13 +39,13 @@ namespace SG {
             {
                 animator.PlayTargetAnimation(combat.oh_charge_attack_01, true, true, true);
                 combat.lastAttack = combat.oh_charge_attack_01;
-                animator.anim.SetBool("isAttacking", true);
+                animator.anim.SetBool(AnimatorParams.IsAttacking, true);
             }
             else if (character.isUsingRightHand)
             {
                 animator.PlayTargetAnimation(combat.oh_charge_attack_01, true, true);
                 combat.lastAttack = combat.oh_charge_attack_01;
-                animator.anim.SetBool("isAttacking", true);
+                animator.anim.SetBool(AnimatorParams.IsAttacking, true);
             }
         }
 
@@ -55,7 +55,7 @@ namespace SG {
             CharacterAnimatorManager animator = character.characterAnimatorManager;
             CharacterCombatManager combat = character.characterCombatManager;
 
-            animator.anim.SetBool("canDoCombo", false);
+            animator.anim.SetBool(AnimatorParams.CanDoCombo, false);
 
             bool mirror = character.isUsingLeftHand;
             string first = combat.oh_charge_attack_01;
@@ -67,7 +67,7 @@ namespace SG {
 
             animator.PlayTargetAnimation(next, true, true, mirror);
             combat.lastAttack = next;
-            animator.anim.SetBool("isAttacking", true);
+            animator.anim.SetBool(AnimatorParams.IsAttacking, true);
         }
     }
 }

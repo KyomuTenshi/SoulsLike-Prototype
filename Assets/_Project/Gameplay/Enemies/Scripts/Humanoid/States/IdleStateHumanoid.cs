@@ -11,13 +11,14 @@ namespace SG {
 
         public override State Tick(EnemyManager aiCharacter, EnemyStatsManager enemyStats, EnemyAnimatorManager enemyAnimatorManager)
         {
-            enemyAnimatorManager.anim.SetFloat("Vertical", 0, 0.1f, Time.deltaTime);
-            enemyAnimatorManager.anim.SetFloat("Horizontal", 0, 0.1f, Time.deltaTime);
+            enemyAnimatorManager.anim.SetFloat(AnimatorParams.Vertical, 0, 0.1f, Time.deltaTime);
+            enemyAnimatorManager.anim.SetFloat(AnimatorParams.Horizontal, 0, 0.1f, Time.deltaTime);
 
             //Searches for a potential target within the detection radius
-            Collider[] colliders = Physics.OverlapSphere(aiCharacter.transform.position, aiCharacter.detectionRadius, detectionLayer);
+            Collider[] colliders = PhysicsBuffer.Colliders;
+            int count = PhysicsBuffer.OverlapSphere(aiCharacter.transform.position, aiCharacter.detectionRadius, detectionLayer);
 
-            for (int i = 0; i < colliders.Length; i++)
+            for (int i = 0; i < count; i++)
             {
                 CharacterManager targetCharacter = colliders[i].transform.GetComponent<CharacterManager>();
 

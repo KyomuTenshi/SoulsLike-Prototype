@@ -8,9 +8,10 @@ namespace SG {
 
         public override State Tick(EnemyManager enemyManager, EnemyStatsManager enemyStats, EnemyAnimatorManager enemyAnimatorManager)
         {
-            Collider[] colliders = Physics.OverlapSphere(transform.position, enemyManager.detectionRadius, detectionLayer);
+            Collider[] colliders = PhysicsBuffer.Colliders;
+            int count = PhysicsBuffer.OverlapSphere(transform.position, enemyManager.detectionRadius, detectionLayer);
 
-            for (int i = 0; i < colliders.Length; i++)
+            for (int i = 0; i < count; i++)
             {
                 CharacterStatsManager characterStats = colliders[i].transform.GetComponent<CharacterStatsManager>();
 

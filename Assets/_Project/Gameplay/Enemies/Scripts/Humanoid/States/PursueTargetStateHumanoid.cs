@@ -15,7 +15,7 @@ namespace SG {
             if (enemy.currentTarget == null || enemy.currentTarget.isDead)
             {
                 enemy.currentTarget = null;
-                enemyAnimatorManager.anim.SetFloat("Vertical", 0, 0.1f, Time.deltaTime);
+                enemyAnimatorManager.anim.SetFloat(AnimatorParams.Vertical, 0, 0.1f, Time.deltaTime);
                 return idleState;
             }
 
@@ -34,14 +34,14 @@ namespace SG {
 
             if (enemy.isPreformingAction)
             {
-                enemyAnimatorManager.anim.SetFloat("Vertical", 0, 0.1f, Time.deltaTime);
+                enemyAnimatorManager.anim.SetFloat(AnimatorParams.Vertical, 0, 0.1f, Time.deltaTime);
                 return this;
             }
 
             if (distanceFromTarget > enemy.maximumAggroRadius)
             {
-                enemyAnimatorManager.anim.SetFloat("Vertical", 1, 0.1f, Time.deltaTime);
-                enemyAnimatorManager.anim.SetFloat("Horizontal", 0, 0.1f, Time.deltaTime);
+                enemyAnimatorManager.anim.SetFloat(AnimatorParams.Vertical, 1, 0.1f, Time.deltaTime);
+                enemyAnimatorManager.anim.SetFloat(AnimatorParams.Horizontal, 0, 0.1f, Time.deltaTime);
                 return this;
             }
 

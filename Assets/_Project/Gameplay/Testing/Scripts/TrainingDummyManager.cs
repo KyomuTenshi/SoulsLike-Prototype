@@ -16,7 +16,7 @@ namespace SG {
         {
             // По этому флагу TakeDamageEffect решает, прерывать ли текущую реакцию на удар
             if (anim != null)
-                isInteracting = anim.GetBool("isInteracting");
+                isInteracting = anim.GetBool(AnimatorParams.IsInteracting);
         }
     }
 }

@@ -152,9 +152,10 @@ namespace SG {
             CharacterManager best = null;
             float bestScore = float.MaxValue;
 
-            foreach (Collider candidate in Physics.OverlapSphere(myTransform.position, softLockRadius, (1 << 8) | (1 << 9), QueryTriggerInteraction.Ignore))
+            int candidateCount = PhysicsBuffer.OverlapSphere(myTransform.position, softLockRadius, (1 << 8) | (1 << 9), QueryTriggerInteraction.Ignore);
+            for (int c = 0; c < candidateCount; c++)
             {
-                CharacterManager other = candidate.GetComponent<CharacterManager>();
+                CharacterManager other = PhysicsBuffer.Colliders[c].GetComponent<CharacterManager>();
 
                 if (other == null || other == playerManager || other.characterStatsManager == null || other.characterStatsManager.isDead)
                     continue;
@@ -292,7 +293,7 @@ namespace SG {
             }
 
             // Во время действия скорость и поворот задаёт само действие, а не ввод игрока.
-            if (animatorHandler.anim.GetBool("isInteracting"))
+            if (animatorHandler.anim.GetBool(AnimatorParams.IsInteracting))
                 return;
 
             if (inputHandler.rollFlag)
@@ -401,7 +402,7 @@ namespace SG {
             HandleManualActionMovement(delta);
 
             // EP139: во время атаки кувырок разрешён, когда удар уже нанесён (canRoll)
-            bool isInteracting = animatorHandler.anim.GetBool("isInteracting");
+            bool isInteracting = animatorHandler.anim.GetBool(AnimatorParams.IsInteracting);
 
             if (isInteracting && !(inputHandler.rollFlag && playerManager.canRoll && !isDoingManualAction))
                 return;
@@ -468,7 +469,7 @@ namespace SG {
 
         private void HandleManualActionMovement(float delta)
         {
-            if (!animatorHandler.anim.GetBool("isInteracting"))
+            if (!animatorHandler.anim.GetBool(AnimatorParams.IsInteracting))
             {
                 isDoingManualAction = false;
                 return;

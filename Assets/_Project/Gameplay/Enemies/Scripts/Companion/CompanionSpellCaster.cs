@@ -61,7 +61,7 @@ namespace SG {
 
                 // Каст прервали (урон, смерть)
                 bool interrupted = enemyManager.characterStatsManager.isDead
-                    || !animatorManager.anim.GetBool("isInteracting");
+                    || !animatorManager.anim.GetBool(AnimatorParams.IsInteracting);
                 if (interrupted)
                 {
                     if (warmUp != null)

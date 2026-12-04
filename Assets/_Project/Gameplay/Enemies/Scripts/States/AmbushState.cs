@@ -34,16 +34,17 @@ namespace SG {
                 hasPost = true;
             }
 
-            bool isInteracting = enemyAnimatorManager.anim.GetBool("isInteracting");
+            bool isInteracting = enemyAnimatorManager.anim.GetBool(AnimatorParams.IsInteracting);
 
             #region Handle Target Detection
 
             // Ищем цель, только пока её нет, иначе Sit_Exit перезапускался бы каждый тик, пока враг встаёт.
             if (enemyManager.currentTarget == null)
             {
-                Collider[] colliders = Physics.OverlapSphere(enemyManager.transform.position, detectionRadius, detectionLayer);
+                Collider[] colliders = PhysicsBuffer.Colliders;
+                int count = PhysicsBuffer.OverlapSphere(enemyManager.transform.position, detectionRadius, detectionLayer);
 
-                for (int i = 0; i < colliders.Length; i++)
+                for (int i = 0; i < count; i++)
                 {
                     CharacterStatsManager characterStats = colliders[i].transform.GetComponent<CharacterStatsManager>();
 
@@ -123,7 +124,7 @@ namespace SG {
             if (toPost.magnitude > arriveDistance)
             {
                 // Идём на место так же, как PursueTargetState идёт к игроку: через NavMeshAgent.
-                enemyAnimatorManager.anim.SetFloat("Vertical", 1, 0.1f, Time.deltaTime);
+                enemyAnimatorManager.anim.SetFloat(AnimatorParams.Vertical, 1, 0.1f, Time.deltaTime);
 
                 RotateAlongNavMeshPath(enemyManager, postPosition);
 
@@ -134,7 +135,7 @@ namespace SG {
             }
 
             // Пришли: останавливаемся и разворачиваемся так, как стояли в начале.
-            enemyAnimatorManager.anim.SetFloat("Vertical", 0);
+            enemyAnimatorManager.anim.SetFloat(AnimatorParams.Vertical, 0);
             enemyManager.navMeshAgent.enabled = false;
 
             if (Quaternion.Angle(enemyManager.transform.rotation, postRotation) > arriveAngle)

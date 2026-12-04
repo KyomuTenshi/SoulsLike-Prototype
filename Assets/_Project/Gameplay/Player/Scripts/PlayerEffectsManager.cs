@@ -136,11 +136,11 @@ namespace SG {
         private void Update()
         {
             // Страховка: цепочка анимаций закончилась (isInteracting сброшен в Empty), а событие не сработало.
-            if (isDrinking && animator != null && animator.GetBool("isInteracting") == false)
+            if (isDrinking && animator != null && animator.GetBool(AnimatorParams.IsInteracting) == false)
                 CancelDrinking();
 
             // Бросок прервали (удар, ролл): бомба исчезает, меч снова в руке
-            if (isHoldingBomb && animator != null && animator.GetBool("isInteracting") == false)
+            if (isHoldingBomb && animator != null && animator.GetBool(AnimatorParams.IsInteracting) == false)
                 ReleaseHeldBomb();
         }
 

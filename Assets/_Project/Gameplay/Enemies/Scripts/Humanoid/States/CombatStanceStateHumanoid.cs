@@ -39,8 +39,8 @@ namespace SG {
             {
                 enemy.currentTarget = null;
                 ResetStateFlags(enemy);
-                enemyAnimatorManager.anim.SetFloat("Vertical", 0);
-                enemyAnimatorManager.anim.SetFloat("Horizontal", 0);
+                enemyAnimatorManager.anim.SetFloat(AnimatorParams.Vertical, 0);
+                enemyAnimatorManager.anim.SetFloat(AnimatorParams.Horizontal, 0);
                 return idleState;
             }
 
@@ -52,14 +52,14 @@ namespace SG {
             float distanceFromTarget = Vector3.Distance(enemy.currentTarget.transform.position, enemy.transform.position);
             CharacterManager targetCharacter = enemy.currentTarget.GetComponent<CharacterManager>();
 
-            enemyAnimatorManager.anim.SetFloat("Vertical", verticalMovementValue, 0.2f, Time.deltaTime);
-            enemyAnimatorManager.anim.SetFloat("Horizontal", horizontalMovementValue, 0.2f, Time.deltaTime);
+            enemyAnimatorManager.anim.SetFloat(AnimatorParams.Vertical, verticalMovementValue, 0.2f, Time.deltaTime);
+            enemyAnimatorManager.anim.SetFloat(AnimatorParams.Horizontal, horizontalMovementValue, 0.2f, Time.deltaTime);
 
             //If the A.I is performing some sort of action STOP all movement
             if (enemy.isInteracting)
             {
-                enemyAnimatorManager.anim.SetFloat("Vertical", 0);
-                enemyAnimatorManager.anim.SetFloat("Horizontal", 0);
+                enemyAnimatorManager.anim.SetFloat(AnimatorParams.Vertical, 0);
+                enemyAnimatorManager.anim.SetFloat(AnimatorParams.Horizontal, 0);
                 return this;
             }
 

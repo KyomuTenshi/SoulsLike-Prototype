@@ -104,7 +104,7 @@ namespace SG {
             // В туториале условие — isPreformingAction, но он держится всё время восстановления после удара.
             // Теперь в это время враг кружит (стрейф), а клипы стрейфа «на месте» — он шагал бы на месте.
             // Поэтому root motion берётся, только пока играет сама анимация действия (isInteracting).
-            if (anim.GetBool("isInteracting"))
+            if (anim.GetBool(AnimatorParams.IsInteracting))
             {
                 // Действия (атаки и т.п.) двигаются через root motion, как в туториале.
                 Vector3 deltaPosition = anim.deltaPosition;
@@ -116,8 +116,8 @@ namespace SG {
                 // Анимации локомоции из UAL сделаны «на месте»: deltaPosition у них нулевой, и через root motion
                 // враг бежал на месте (в туториале клипы Mixamo с root motion). Скорость задаём кодом по
                 // параметрам аниматора: Vertical — вперёд/назад, Horizontal — вбок (кружение вокруг цели).
-                velocity = (enemyManager.transform.forward * anim.GetFloat("Vertical")
-                    + enemyManager.transform.right * anim.GetFloat("Horizontal")) * enemyManager.movementSpeed;
+                velocity = (enemyManager.transform.forward * anim.GetFloat(AnimatorParams.Vertical)
+                    + enemyManager.transform.right * anim.GetFloat(AnimatorParams.Horizontal)) * enemyManager.movementSpeed;
             }
 
             // EP136: перемещение через CharacterController (в туториале — общий OnAnimatorMove персонажа)
@@ -128,7 +128,7 @@ namespace SG {
                 enemyLocomotionManager.characterController.Move(velocity * delta);
 
             // Поворот берётся из клипа (Turn Left / Turn Right / Turn Behind)
-            if (anim.GetBool("isRotatingWithRootMotion"))
+            if (anim.GetBool(AnimatorParams.IsRotatingWithRootMotion))
             {
                 enemyManager.transform.rotation *= anim.deltaRotation;
 

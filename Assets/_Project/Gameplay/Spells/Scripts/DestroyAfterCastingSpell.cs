@@ -16,7 +16,7 @@ namespace SG {
         {
             // В туториале эффект оставался в руке навсегда, если каст прервали уроном или роллом:
             // действие закончилось (isInteracting = false), а заклинание так и не брошено.
-            if (animator != null && animator.GetBool("isInteracting") == false)
+            if (animator != null && animator.GetBool(AnimatorParams.IsInteracting) == false)
             {
                 Destroy(gameObject);
             }

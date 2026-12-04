@@ -9,8 +9,8 @@ namespace SG {
 
         public override State Tick(EnemyManager enemyManager, EnemyStatsManager enemyStats, EnemyAnimatorManager enemyAnimatorManager)
         {
-            enemyAnimatorManager.anim.SetFloat("Vertical", 0);
-            enemyAnimatorManager.anim.SetFloat("Horizontal", 0);
+            enemyAnimatorManager.anim.SetFloat(AnimatorParams.Vertical, 0);
+            enemyAnimatorManager.anim.SetFloat(AnimatorParams.Horizontal, 0);
 
             // В туториале без проверки: без цели здесь NullReferenceException (видно в консоли у автора)
             if (enemyManager.currentTarget == null)
@@ -22,7 +22,7 @@ namespace SG {
 
             // isInteracting читаем прямо из аниматора: поле в EnemyManager обновляется в Update, а состояния
             // тикают в FixedUpdate — без этого поворот мог запуститься дважды подряд и начаться заново.
-            if (enemyAnimatorManager.anim.GetBool("isInteracting"))
+            if (enemyAnimatorManager.anim.GetBool(AnimatorParams.IsInteracting))
                 return this; //When we enter the state we will still be interacting from the attack animation so we pause here until it has finished
 
             // В туториале границы -101 и -100 оставляли щель (угол -100.5 не попадал ни в одно условие)

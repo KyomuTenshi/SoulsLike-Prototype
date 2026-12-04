@@ -79,15 +79,15 @@ namespace SG {
         {
             // Окно комбо закрывается событием DisableCombo в конце клипа атаки. Если атаку прервали (урон),
             // события не было, и canDoCombo оставался бы включённым.
-            anim.SetBool("canDoCombo", false);
+            anim.SetBool(AnimatorParams.CanDoCombo, false);
 
             // EP139: новое действие нельзя прервать кувырком, пока его не разрешит событие (CloseDamageCollider)
             if (CharacterManager != null)
                 CharacterManager.canRoll = !isInteracting;
 
             anim.applyRootMotion = isInteracting;
-            anim.SetBool("isInteracting", isInteracting);
-            anim.SetBool("isMirrored", mirrorAnim);
+            anim.SetBool(AnimatorParams.IsInteracting, isInteracting);
+            anim.SetBool(AnimatorParams.IsMirrored, mirrorAnim);
             anim.CrossFade(targetAnim, 0.2f);
 
             // Удар оружием: разворот к цели и подшаг (CharacterLocomotionManager.StartAttackLunge)
@@ -175,43 +175,43 @@ namespace SG {
         public void PlayTargetAnimationWithRootRotation(string targetAnim, bool isInteracting)
         {
             anim.applyRootMotion = isInteracting;
-            anim.SetBool("isRotatingWithRootMotion", true);
-            anim.SetBool("isInteracting", isInteracting);
+            anim.SetBool(AnimatorParams.IsRotatingWithRootMotion, true);
+            anim.SetBool(AnimatorParams.IsInteracting, isInteracting);
             anim.CrossFade(targetAnim, 0.2f);
         }
 
         // События поворота в клипах атак (в туториале переехали сюда из Player/EnemyAnimatorManager)
         public virtual void CanRotate()
         {
-            anim.SetBool("canRotate", true);
+            anim.SetBool(AnimatorParams.CanRotate, true);
         }
 
         public virtual void StopRotation()
         {
-            anim.SetBool("canRotate", false);
+            anim.SetBool(AnimatorParams.CanRotate, false);
         }
 
         // События окна комбо в клипах атак. Перенесены из PlayerAnimatorManager, как в туториале:
         // клипы общие, и теперь окно комбо есть и у врага.
         public virtual void EnableCombo()
         {
-            anim.SetBool("canDoCombo", true);
+            anim.SetBool(AnimatorParams.CanDoCombo, true);
         }
 
         public virtual void DisableCombo()
         {
-            anim.SetBool("canDoCombo", false);
+            anim.SetBool(AnimatorParams.CanDoCombo, false);
         }
 
         // События клипа Roll: неуязвимость на время переката
         public virtual void EnableIsInvulnerable()
         {
-            anim.SetBool("isInvulnerable", true);
+            anim.SetBool(AnimatorParams.IsInvulnerable, true);
         }
 
         public virtual void DisableIsInvulnerable()
         {
-            anim.SetBool("isInvulnerable", false);
+            anim.SetBool(AnimatorParams.IsInvulnerable, false);
         }
     }
 }
