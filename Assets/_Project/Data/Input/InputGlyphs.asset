@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a56577a98067e45049decc22c912bef1, type: 3}
+  m_Name: InputGlyphs
+  m_EditorClassIdentifier: Assembly-CSharp::AshenMenu.InputGlyphSet
+  xbox:
+  - {fileID: 21300000, guid: 1d7ee90bbd7ab477a9d499aa5a6df32d, type: 3}
+  - {fileID: 21300000, guid: dd4b44c1936b54b5c97dc01e9fa91e15, type: 3}
+  - {fileID: 21300000, guid: 5c3fc46a9412046e4b675851fd57bc02, type: 3}
+  - {fileID: 21300000, guid: dd4b44c1936b54b5c97dc01e9fa91e15, type: 3}
+  - {fileID: 21300000, guid: b5938a7d38e4a4f5584a0467a624932d, type: 3}
+  playStation:
+  - {fileID: 21300000, guid: 4000c16a3333a49b5ba03f01ec5ec2c5, type: 3}
+  - {fileID: 21300000, guid: af4bb0e05dcf946d2b340d03b39fedb6, type: 3}
+  - {fileID: 21300000, guid: 4c639b62e5a43458193a0a38c890cfeb, type: 3}
+  - {fileID: 21300000, guid: af4bb0e05dcf946d2b340d03b39fedb6, type: 3}
+  - {fileID: 21300000, guid: 72e3ad59e76c04fb682ae2ffa9356467, type: 3}
+  nintendo:
+  - {fileID: 21300000, guid: 3ace3ed16d3f24ca899eb5b43cbd7e49, type: 3}
+  - {fileID: 21300000, guid: 355cbf5a45ce4449884f3afed1b224c1, type: 3}
+  - {fileID: 21300000, guid: a4bc7bb06a9704806b1de2ee51690884, type: 3}
+  - {fileID: 21300000, guid: 355cbf5a45ce4449884f3afed1b224c1, type: 3}
+  - {fileID: 21300000, guid: 2ba31a53995ff48dc82f41b381917139, type: 3}

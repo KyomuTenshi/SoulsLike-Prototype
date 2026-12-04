@@ -52,13 +52,14 @@ namespace AshenMenu.EditorTools
             var tab = Img(f, "Prompt Band", S("Journal/Prompt_Tab.png"), Color.white);
             PlaceTL(tab.rectTransform, Left, 0f, 67f, 720f, 64f);
             float px = 60f;
-            foreach (var (key, keyW, label, labelW) in new[] { ("↑↓", 66f, "Select", 92f), ("Enter", 88f, "Confirm", 108f), ("Esc", 62f, "Back", 70f) })
+            foreach (var (key, keyW, label, labelW) in new[] { ("↑↓", 66f, "Выбор", 92f), ("Enter", 88f, "Принять", 108f), ("Esc", 62f, "Назад", 70f) })
             {
                 var cap = Img(f, "Key " + label, S(key == "↑↓" ? "Journal/Key_Arrows.png" : $"Journal/Key_{key}.png"), Color.white);
                 PlaceTL(cap.rectTransform, Left, px, 67f, keyW, 40f);
                 var kt = Txt(cap.transform, "Key", key, key == "↑↓" ? fGara : fCinzelSB, key == "↑↓" ? 24 : 17, PromptText, TextAnchor.MiddleCenter);
                 Stretch(kt.rectTransform);
                 if (key != "↑↓") kt.text = key.ToUpperInvariant();
+                InputGlyphAssets.Attach(cap.gameObject, key == "↑↓" ? PromptAction.Navigate : key == "Enter" ? PromptAction.Confirm : PromptAction.Back, 44f);
                 px += keyW + 12f;
                 var lt = Txt(f, "Prompt " + label, label, fGara, 27, PromptText, TextAnchor.MiddleLeft);
                 PlaceTL(lt.rectTransform, Left, px, 66f, labelW + 20f, 40f);
@@ -110,7 +111,7 @@ namespace AshenMenu.EditorTools
             list.introStagger = 0.05f;
             list.introSlide = 16f;
             list.wrap = true;
-            foreach (var (id, label, y) in new[] { ("easy", "Easy", 287f), ("normal", "Normal", 344f), ("hard", "Hard", 402f), ("return", "Return", 518f) })
+            foreach (var (id, label, y) in new[] { ("easy", "Лёгкая", 287f), ("normal", "Обычная", 344f), ("hard", "Сложная", 402f), ("return", "Вернуться", 518f) })
             {
                 var item = MakeJournalRow(listGo.transform, id, label);
                 PlaceTL(R(item), Left, 355f, y, 985f, 58f);
@@ -161,9 +162,9 @@ namespace AshenMenu.EditorTools
             ss.page = page;
             ss.content = panel;
 
-            var head = JText(go.transform, "Current Difficulty Label", "Current Difficulty Level:", 28, TextAnchor.MiddleLeft);
+            var head = JText(go.transform, "Current Difficulty Label", "Текущая сложность:", 28, TextAnchor.MiddleLeft);
             PlaceTL(head.rectTransform, Left, 1032f, 221f, 460f, 40f);
-            var val = JText(go.transform, "Current Difficulty Value", "Normal", 28, TextAnchor.MiddleRight);
+            var val = JText(go.transform, "Current Difficulty Value", "Обычная", 28, TextAnchor.MiddleRight);
             PlaceTL(val.rectTransform, Right, 1628f, 221f, 260f, 40f);
             var hl = Img(go.transform, "Difficulty Underline", S("Lines/Ink_Wavy_Line.png"), A_(JournalInk, 0.9f));
             PlaceTL(hl.rectTransform, Left, 1030f, 243f, 600f, 10f);
@@ -231,15 +232,15 @@ namespace AshenMenu.EditorTools
                 return t;
             }
             view.nameText = C(data.transform, "Name", "Eidolon", 30, Left, -421f, 64f, 500f);
-            view.levelText = C(data.transform, "Level", "Level 1", 30, Right, 289f, 64f, 300f);
-            string[] labels = { "Date", "Total Play Time", "Location" };
+            view.levelText = C(data.transform, "Level", "Уровень 1", 30, Right, 289f, 64f, 300f);
+            string[] labels = { "Дата", "Время в игре", "Локация" };
             for (int k = 0; k < 3; k++)
             {
                 C(data.transform, labels[k], labels[k], 28, Left, -371f, 20f - k * 42f, 400f);
                 var v = C(data.transform, labels[k] + " Value", "—", 28, Right, 289f, 20f - k * 42f, 520f);
                 if (k == 0) view.dateValue = v; else if (k == 1) view.playTimeValue = v; else view.locationValue = v;
             }
-            view.noDataText = C(go.transform, "No Data", "No Data", 30, Left, -421f, 64f, 400f);
+            view.noDataText = C(go.transform, "Нет данных", "Нет данных", 30, Left, -421f, 64f, 400f);
 
             var sealGo = Node("Recorded Seal", go.transform);
             Place(R(sealGo), Center, Center, new Vector2(420f, 10f), new Vector2(130f, 130f));
@@ -295,7 +296,7 @@ namespace AshenMenu.EditorTools
                 var brush = Img(go2.transform, "Brush", S("Brush/Brush_Highlight.png"), new Color(1f, 1f, 1f, 0f));
                 Place(brush.rectTransform, Center, Center, new Vector2(0f, 2f), new Vector2(250f, 62f));
                 brush.type = Image.Type.Filled; brush.fillMethod = Image.FillMethod.Horizontal; brush.fillOrigin = (int)Image.OriginHorizontal.Left;
-                var t = JText(go2.transform, "Label", "Yes", 34, TextAnchor.MiddleCenter);
+                var t = JText(go2.transform, "Label", "Да", 34, TextAnchor.MiddleCenter);
                 Place(t.rectTransform, Center, Center, new Vector2(0f, 3f), new Vector2(200f, 56f));
                 item.label = t; item.brush = brush;
                 item.normalColor = JournalInk; item.selectedColor = new Color32(14, 13, 18, 255); item.selectedNudge = 0f;
