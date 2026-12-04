@@ -9,6 +9,10 @@ namespace SG {
 
         public void LoadWeaponsOnEquipmentScreen(PlayerInventoryManager playerInventory)
         {
+            // Игрока в сцене может не быть (пустая локация, главное меню): тогда показывать нечего
+            if (playerInventory == null)
+                return;
+
             // Слоты назначены в инспекторе. Если массив забыли заполнить, ищем их сами (в туториале — в Start).
             // Не в Start: окно выключено в сцене, и его Start не вызовется раньше UIManager.Start.
             if (weaponEquipmentSlotsUI == null || weaponEquipmentSlotsUI.Length == 0)

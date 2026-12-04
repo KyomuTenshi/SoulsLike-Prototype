@@ -1,6 +1,7 @@
 using AshenMenu;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace SG {
@@ -19,6 +20,7 @@ namespace SG {
         public GameObject selectWindow;
         public GameObject equipmentScreenWindow;
         public GameObject weaponInventoryWindow;
+        public GameObject settingsScreenWindow;
         public GameObject itemStatsWindow;
 
         [Header("Equipment Window Slot Selected")]
@@ -39,22 +41,28 @@ namespace SG {
         public MenuList selectList;
         public MenuList equipmentList;
         public MenuList inventoryList;
+        public MenuList settingsList;
+        [Tooltip("Сцена главного меню (должна быть в Build Settings)")]
+        public string mainMenuScene = "MainMenu";
         [Tooltip("Подпись, когда в инвентаре нет оружия")]
         public GameObject emptyInventoryLabel;
         [Tooltip("Высота строки списка оружия")]
         public float inventoryRowHeight = 58f;
 
         [Header("Instructions")]
-        public string selectInstruction = "Choose what to look into.";
-        public string equipmentInstruction = "Choose a hand to change its weapon.";
-        public string chooseWeaponInstruction = "Choose a weapon for this hand.";
-        public string browseInventoryInstruction = "Weapons you carry. Equip them from the Equipment page.";
+        public string selectInstruction = "Выберите раздел.";
+        public string equipmentInstruction = "Выберите руку, чтобы сменить оружие.";
+        public string chooseWeaponInstruction = "Выберите оружие для этой руки.";
+        public string browseInventoryInstruction = "Ваше оружие. Экипировать его можно на странице «Снаряжение».";
+        public string settingsInstruction = "← и → меняют значение.";
 
         InputHandler inputHandler;
         MenuList activeList;
         int openedFrame = -1;
         int lastEquipmentIndex;
         bool choosingWeaponForSlot;
+        GameSettings workingSettings;
+        MenuItem confirmItem;
 
         private void Awake()
         {
@@ -74,6 +82,7 @@ namespace SG {
 
             WireSelectList();
             WireEquipmentList();
+            WireSettingsList();
 
             if (inventoryList != null)
             {
@@ -105,13 +114,160 @@ namespace SG {
                     case "inventory":
                         item.onSubmit = () => { MenuAudio.Play(Sfx.Confirm); ResetAllSelectedSlots(); OpenWeaponInventoryWindow(); };
                         break;
-                    case "return":
+                    case "resume":
                         item.onSubmit = CloseMenu;
+                        break;
+                    case "settings":
+                        item.onSubmit = () => { MenuAudio.Play(Sfx.Confirm); OpenSettingsWindow(); };
+                        break;
+                    case "menu":
+                        item.onSubmit = () => ConfirmThen(item, "Выйти в главное меню?", LoadMainMenu);
+                        break;
+                    case "quit":
+                        item.onSubmit = () => ConfirmThen(item, "Выйти из игры?", QuitGame);
                         break;
                 }
             }
 
             selectList.onCancel = CloseMenu;
+            // Подтверждение выхода сбрасывается, как только выбрана другая строка
+            selectList.SelectionChanged += _ => ResetConfirm();
+        }
+
+        // Выход из игры и в главное меню — со вторым нажатием, чтобы не потерять прогресс случайно
+        void ConfirmThen(MenuItem item, string question, System.Action action)
+        {
+            if (confirmItem == item)
+            {
+                ResetConfirm();
+                action();
+                return;
+            }
+
+            ResetConfirm();
+            confirmItem = item;
+            MenuAudio.Play(Sfx.Tick);
+            if (journal != null)
+                journal.SetInstruction(AshenMenu.Loc.T(question) + AshenMenu.Loc.T(" Нажмите Enter ещё раз."));
+        }
+
+        void ResetConfirm()
+        {
+            if (confirmItem == null)
+                return;
+            confirmItem = null;
+            if (journal != null && selectList != null && selectList.IsActive)
+                journal.SetInstruction(selectInstruction);
+        }
+
+        void LoadMainMenu()
+        {
+            Time.timeScale = 1f;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            SceneManager.LoadScene(mainMenuScene);
+        }
+
+        void QuitGame()
+        {
+            Time.timeScale = 1f;
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
+        void WireSettingsList()
+        {
+            if (settingsList == null)
+                return;
+
+            foreach (MenuItem item in settingsList.items)
+            {
+                if (item == null)
+                    continue;
+
+                string id = item.id;
+                if (id == "back")
+                    item.onSubmit = BackToSelectList;
+                else
+                    item.onAdjust = step => AdjustSetting(id, step);
+            }
+
+            settingsList.onCancel = BackToSelectList;
+        }
+
+        void AdjustSetting(string id, int step)
+        {
+            if (workingSettings == null)
+                workingSettings = GameSettings.Current.Clone();
+            GameSettings s = workingSettings;
+
+            switch (id)
+            {
+                case "master": s.masterVolume = Mathf.Clamp01(Mathf.Round((s.masterVolume + step * 0.1f) * 10f) / 10f); break;
+                case "music": s.musicVolume = Mathf.Clamp01(Mathf.Round((s.musicVolume + step * 0.1f) * 10f) / 10f); break;
+                case "effects": s.effectsVolume = Mathf.Clamp01(Mathf.Round((s.effectsVolume + step * 0.1f) * 10f) / 10f); break;
+                case "sensitivity": s.sensitivity = Mathf.Clamp(s.sensitivity + step, 1, 10); break;
+                case "invert": s.invertY = !s.invertY; break;
+                case "language": s.language = (s.language + 2 + step) % 2; break;
+                case "vsync": s.vSync = !s.vSync; break;
+                case "fps": s.fpsLimit = Mathf.Clamp(s.fpsLimit + step, 0, GraphicsApplier.FpsOptions.Length - 1); break;
+                case "shadows": s.shadowQuality = Mathf.Clamp(s.shadowQuality + step, 0, 3); break;
+                case "antialiasing": s.antiAliasing = Mathf.Clamp(s.antiAliasing + step, 0, 2); break;
+                case "renderscale": s.renderScale = Mathf.Clamp(Mathf.Round((s.renderScale + step * 0.1f) * 10f) / 10f, 0.5f, 1f); break;
+                case "textures": s.textureQuality = Mathf.Clamp(s.textureQuality - step, 0, 2); break;
+                case "grass": s.grassQuality = Mathf.Clamp(s.grassQuality + step, 0, 2); break;
+            }
+
+            GameSettings.Commit(s, false);
+            // Графика — сразу, без смены разрешения и окна (их меняют в главном меню)
+            QualitySettings.vSyncCount = s.vSync ? 1 : 0;
+            GraphicsApplier.Apply(GameSettings.Current);
+            RefreshSettingValues();
+        }
+
+        void RefreshSettingValues()
+        {
+            GameSettings s = workingSettings ?? GameSettings.Current;
+            SetValue("master", Mathf.RoundToInt(s.masterVolume * 100f) + " %");
+            SetValue("music", Mathf.RoundToInt(s.musicVolume * 100f) + " %");
+            SetValue("effects", Mathf.RoundToInt(s.effectsVolume * 100f) + " %");
+            SetValue("sensitivity", s.sensitivity.ToString());
+            SetValue("invert", s.invertY ? "Вкл" : "Выкл");
+            SetValue("language", Loc.LanguageName(s.language));
+            SetValue("vsync", s.vSync ? "Вкл" : "Выкл");
+            int fps = GraphicsApplier.FpsOptions[s.fpsLimit];
+            SetValue("fps", fps < 0 ? "Без ограничений" : fps.ToString());
+            SetValue("shadows", new[] { "Выкл", "Низкие", "Средние", "Высокие" }[s.shadowQuality]);
+            SetValue("antialiasing", new[] { "Выкл", "FXAA", "SMAA" }[s.antiAliasing]);
+            SetValue("renderscale", Mathf.RoundToInt(s.renderScale * 100f) + "%");
+            SetValue("textures", new[] { "Полное", "Половина", "Четверть" }[s.textureQuality]);
+            SetValue("grass", new[] { "Низкая", "Средняя", "Высокая" }[s.grassQuality]);
+        }
+
+        void SetValue(string id, string text)
+        {
+            MenuItem item = settingsList != null ? settingsList.Find(id) : null;
+            Transform value = item != null ? item.transform.Find("Value") : null;
+            if (value != null && value.TryGetComponent(out Text label))
+                label.text = "<  " + Loc.T(text) + "  >";
+        }
+
+        public void OpenSettingsWindow()
+        {
+            CloseInventoryLists();
+            equipmentScreenWindow.SetActive(false);
+            if (settingsScreenWindow != null)
+                settingsScreenWindow.SetActive(true);
+
+            workingSettings = GameSettings.Current.Clone();
+            RefreshSettingValues();
+            FocusList(settingsList, 0);
+
+            if (journal != null)
+                journal.SetInstruction(settingsInstruction);
         }
 
         void WireEquipmentList()
@@ -166,6 +322,9 @@ namespace SG {
 
         public void UpdateUI()
         {
+            if (playerInventory == null)
+                return;
+
             #region Weapon Inventory Slots
 
             // В туториале новая ячейка создаётся, только если хотя бы одна уже есть: в пустом списке ячейки
@@ -262,10 +421,21 @@ namespace SG {
         void CloseInventoryLists()
         {
             weaponInventoryWindow.SetActive(false);
+            if (settingsScreenWindow != null)
+                settingsScreenWindow.SetActive(false);
+        }
+
+        void OnDestroy()
+        {
+            // Если сцену сменили при открытом меню, время не должно остаться остановленным
+            if (Time.timeScale == 0f)
+                Time.timeScale = 1f;
         }
 
         public void OpenSelectWindow()
         {
+            // Пауза: игровое время стоит, пока открыто меню (меню работает на unscaledDeltaTime)
+            Time.timeScale = 0f;
             selectWindow.SetActive(true);
             openedFrame = Time.frameCount;
 
@@ -296,9 +466,13 @@ namespace SG {
                 equipmentList.Deactivate();
             if (inventoryList != null)
                 inventoryList.Deactivate();
+            if (settingsList != null)
+                settingsList.Deactivate();
 
+            ResetConfirm();
             activeList = null;
             selectWindow.SetActive(false);
+            Time.timeScale = 1f;
 
             // Прячем курсор обратно в игру
             Cursor.lockState = CursorLockMode.Locked;
@@ -379,6 +553,8 @@ namespace SG {
                 equipmentList.Deactivate();
             if (inventoryList != null)
                 inventoryList.Deactivate();
+            if (settingsList != null)
+                settingsList.Deactivate();
 
             if (selectList != null)
                 selectList.Activate();
@@ -410,6 +586,8 @@ namespace SG {
             // Выбранный слот экипировки остаётся подсвеченным, пока для него выбирается оружие
             if (equipmentList != null && equipmentList != list)
                 equipmentList.Deactivate();
+            if (settingsList != null && settingsList != list)
+                settingsList.Deactivate();
             if (inventoryList != null && inventoryList != list)
             {
                 inventoryList.Deactivate();

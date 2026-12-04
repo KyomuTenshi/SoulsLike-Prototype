@@ -1,4 +1,5 @@
 using AshenMenu;
+using AshenMenu.EditorTools;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -73,7 +74,7 @@ namespace SG
             selectList.introStagger = 0.05f;
             selectList.introSlide = 16f;
             selectList.wrap = true;
-            foreach (var (id, label, y) in new[] { ("equipment", "Equipment", 287f), ("inventory", "Inventory", 344f), ("return", "Return", 460f) })
+            foreach (var (id, label, y) in new[] { ("resume", "Продолжить", 287f), ("equipment", "Снаряжение", 344f), ("inventory", "Инвентарь", 401f), ("settings", "Настройки", 458f), ("menu", "Главное меню", 536f), ("quit", "Выйти из игры", 593f) })
             {
                 MenuItem item = MakeJournalRow(sections.transform, id, label, 420f);
                 PlaceTL(R(item.gameObject), Left, 355f, y, 420f, 58f);
@@ -83,16 +84,17 @@ namespace SG
 
             BuildEquipmentWindow(f, uiManager);
             BuildWeaponInventoryWindow(f, uiManager);
+            BuildSettingsWindow(f, uiManager);
             BuildItemStatsNote(f, uiManager);
 
             // Деньги — справа на строке инструкции (обновляет PlayerProgressUI из блока здоровья)
             PlayerProgressUI progress = canvasRoot.GetComponentInChildren<PlayerProgressUI>(true);
             if (progress != null)
             {
-                Text goldTitle = JText(f, "Gold Title", "Gold", 28, TextAnchor.MiddleRight, JournalSlate);
-                PlaceTL(goldTitle.rectTransform, Right, 1660f, 173f, 160f, 46f);
-                progress.goldText = JText(f, "Gold", "0 G", 32, TextAnchor.MiddleRight);
-                PlaceTL(progress.goldText.rectTransform, Right, 1830f, 173f, 160f, 46f);
+                Text goldTitle = JText(f, "Gold Title", "Золото", 28, TextAnchor.MiddleRight, JournalSlate);
+                PlaceTL(goldTitle.rectTransform, Right, 1540f, 173f, 160f, 46f);
+                progress.goldText = JText(f, "Золото", "0 З", 32, TextAnchor.MiddleRight);
+                PlaceTL(progress.goldText.rectTransform, Right, 1720f, 173f, 160f, 46f);
             }
 
             window.SetActive(false);
@@ -102,17 +104,20 @@ namespace SG
         static void BuildPromptTab(Transform f)
         {
             Image tab = Img(f, "Prompt Tab", S("Journal/Prompt_Tab.png"), Color.white);
-            PlaceTL(tab.rectTransform, Left, 0f, 67f, 640f, 70f);
-            Text select = Txt(f, "Prompt Select", "↑ ↓ Select", fGaraB, 28, PromptText, TextAnchor.MiddleLeft);
-            PlaceTL(select.rectTransform, Left, 78f, 66f, 160f, 40f);
-            Image keyEnter = Img(f, "Key Enter", S("Journal/Key_Enter.png"), Color.white);
-            PlaceTL(keyEnter.rectTransform, Center, 232f, 67f, 74f, 36f);
-            Text confirm = Txt(f, "Prompt Confirm", "Confirm", fGaraB, 28, PromptText, TextAnchor.MiddleLeft);
-            PlaceTL(confirm.rectTransform, Left, 275f, 66f, 130f, 40f);
-            Image keyEsc = Img(f, "Key Esc", S("Journal/Key_Esc.png"), Color.white);
-            PlaceTL(keyEsc.rectTransform, Center, 406f, 67f, 52f, 36f);
-            Text back = Txt(f, "Prompt Back", "Back", fGaraB, 28, PromptText, TextAnchor.MiddleLeft);
-            PlaceTL(back.rectTransform, Left, 438f, 66f, 120f, 40f);
+            PlaceTL(tab.rectTransform, Left, 0f, 67f, 720f, 64f);
+            float px = 60f;
+            foreach (var (key, keyW, label, labelW) in new[] { ("↑↓", 66f, "Выбор", 92f), ("Enter", 88f, "Принять", 108f), ("Esc", 62f, "Назад", 70f) })
+            {
+                Image cap = Img(f, "Key " + label, S(key == "↑↓" ? "Journal/Key_Arrows.png" : $"Journal/Key_{key}.png"), Color.white);
+                PlaceTL(cap.rectTransform, Left, px, 67f, keyW, 40f);
+                Text kt = Txt(cap.transform, "Key", key == "↑↓" ? key : key.ToUpperInvariant(), fGaraB, key == "↑↓" ? 24 : 17, PromptText, TextAnchor.MiddleCenter);
+                Stretch(kt.rectTransform);
+                InputGlyphAssets.Attach(cap.gameObject, key == "↑↓" ? PromptAction.Navigate : key == "Enter" ? PromptAction.Confirm : PromptAction.Back, 44f);
+                px += keyW + 12f;
+                Text lt = Txt(f, "Prompt " + label, label, fGaraB, 27, PromptText, TextAnchor.MiddleLeft);
+                PlaceTL(lt.rectTransform, Left, px, 66f, labelW + 20f, 40f);
+                px += labelW + 34f;
+            }
         }
 
         // Заголовок страницы раздела: курсив IM Fell и чернильная линия под ним
@@ -129,7 +134,7 @@ namespace SG
         {
             GameObject window = Node("Equipment Window", f);
             Stretch(R(window));
-            PageHeader(window.transform, "Equipment");
+            PageHeader(window.transform, "Снаряжение");
 
             EquipmentWindowUI equipmentWindowUI = window.AddComponent<EquipmentWindowUI>();
             GameObject rows = Node("Slots", window.transform);
@@ -140,7 +145,7 @@ namespace SG
             list.wrap = true;
 
             var slots = new System.Collections.Generic.List<WeaponEquipmentSlotUI>();
-            var defs = new[] { ("right1", "Right Hand  I", 0), ("right2", "Right Hand  II", 1), ("left1", "Left Hand  I", 2), ("left2", "Left Hand  II", 3) };
+            var defs = new[] { ("right1", "Правая рука  I", 0), ("right2", "Правая рука  II", 1), ("left1", "Левая рука  I", 2), ("left2", "Левая рука  II", 3) };
             foreach (var (id, label, index) in defs)
             {
                 MenuItem item = MakeJournalRow(rows.transform, id, label, 760f);
@@ -170,12 +175,45 @@ namespace SG
             window.SetActive(false);
         }
 
+        // --- Настройки: звук и мышь прямо в журнале паузы (значения меняются стрелками ← →, как в главном меню)
+        static void BuildSettingsWindow(Transform f, UIManager uiManager)
+        {
+            GameObject window = Node("Settings Window", f);
+            Stretch(R(window));
+            PageHeader(window.transform, "Настройки");
+
+            GameObject rows = Node("Rows", window.transform);
+            Stretch(R(rows));
+            MenuList list = rows.AddComponent<MenuList>();
+            list.introStagger = 0.04f;
+            list.introSlide = 14f;
+            list.wrap = true;
+
+            var defs = new[] { ("master", "Общая громкость", 0f), ("music", "Громкость музыки", 0f), ("effects", "Громкость эффектов", 0f), ("sensitivity", "Чувствительность мыши", 0f), ("invert", "Инверсия оси Y", 0f), ("language", "Язык", 0f), ("vsync", "Вертикальная синхронизация", 12f), ("fps", "Ограничение кадров", 12f), ("shadows", "Тени", 12f), ("antialiasing", "Сглаживание", 12f), ("renderscale", "Масштаб рендера", 12f), ("textures", "Качество текстур", 12f), ("grass", "Дальность травы", 12f), ("back", "Назад", 30f) };
+            for (int i = 0; i < defs.Length; i++)
+            {
+                var (id, label, gap) = defs[i];
+                MenuItem item = MakeJournalRow(rows.transform, id, label, 760f);
+                // Звук и управление, затем графика: строки плотнее, чтобы всё поместилось на странице
+                PlaceTL(R(item.gameObject), Left, 860f, 292f + i * 46f + gap, 760f, 44f);
+                list.items.Add(item);
+                if (id == "back")
+                    continue;
+                Text value = JText(item.transform, "Value", "", 28, TextAnchor.MiddleRight);
+                Place(value.rectTransform, Right, Right, new Vector2(-12f, 1f), new Vector2(300f, 50f));
+            }
+
+            uiManager.settingsScreenWindow = window;
+            uiManager.settingsList = list;
+            window.SetActive(false);
+        }
+
         // --- Список оружия (WeaponInventorySlot): строки создаются из шаблона по числу предметов
         static void BuildWeaponInventoryWindow(Transform f, UIManager uiManager)
         {
             GameObject window = Node("Weapon Inventory Window", f);
             Stretch(R(window));
-            PageHeader(window.transform, "Weapons");
+            PageHeader(window.transform, "Оружие");
 
             // Окно списка: всё, что ниже, обрезается (до листка с характеристиками)
             GameObject viewport = Node("Viewport", window.transform);
@@ -204,7 +242,7 @@ namespace SG
             slot.itemNameText = template.label;
             template.gameObject.SetActive(false);
 
-            Text empty = Txt(window.transform, "Empty Label", "Nothing to equip.", fFellI, 28, JournalSlate, TextAnchor.MiddleLeft);
+            Text empty = Txt(window.transform, "Empty Label", "Нечего экипировать.", fFellI, 28, JournalSlate, TextAnchor.MiddleLeft);
             PlaceTL(empty.rectTransform, Left, 870f, 310f, 600f, 40f);
             empty.gameObject.SetActive(false);
 
@@ -237,7 +275,7 @@ namespace SG
             stats.itemNameText = Txt(note.transform, "Item Name", "", fCinzelSB, 34, JournalInk, TextAnchor.MiddleLeft, true, new Color(0f, 0f, 0f, 0.2f));
             Place(stats.itemNameText.rectTransform, Left, Left, new Vector2(230f, 42f), new Vector2(520f, 44f));
 
-            stats.emptyText = Txt(note.transform, "Empty", "Choose an item to read about it.", fFellI, 28, JournalSlate, TextAnchor.MiddleLeft);
+            stats.emptyText = Txt(note.transform, "Empty", "Выберите предмет, чтобы прочитать о нём.", fFellI, 28, JournalSlate, TextAnchor.MiddleLeft);
             Place(stats.emptyText.rectTransform, Left, Left, new Vector2(110f, 0f), new Vector2(800f, 40f));
 
             GameObject weaponStats = Node("Weapon Stats", note.transform);
@@ -247,14 +285,14 @@ namespace SG
             Image rule = Img(weaponStats.transform, "Ink Line", S("Lines/Ink_Wavy_Line.png"), WithAlpha(JournalInk, 0.35f));
             Place(rule.rectTransform, Left, Left, new Vector2(226f, 16f), new Vector2(780f, 10f));
 
-            stats.physicalDamageText = StatPair(weaponStats.transform, "Attack Power", "Physical", 230f, -16f);
-            stats.fireDamageText = StatPair(weaponStats.transform, "Attack Power Fire", "Fire", 470f, -16f);
-            stats.physicalAbsorptionText = StatPair(weaponStats.transform, "Guard", "Guard", 650f, -16f);
-            stats.fireAbsorptionText = StatPair(weaponStats.transform, "Guard Fire", "Fire", 890f, -16f);
+            stats.physicalDamageText = StatPair(weaponStats.transform, "Attack Power", "Физ.", 230f, -16f);
+            stats.fireDamageText = StatPair(weaponStats.transform, "Attack Power Fire", "Огонь", 470f, -16f);
+            stats.physicalAbsorptionText = StatPair(weaponStats.transform, "Guard", "Блок", 650f, -16f);
+            stats.fireAbsorptionText = StatPair(weaponStats.transform, "Guard Fire", "Огонь", 890f, -16f);
 
-            Text attackTitle = Txt(weaponStats.transform, "Attack Title", "Attack", fFellI, 22, JournalSlate, TextAnchor.MiddleLeft);
+            Text attackTitle = Txt(weaponStats.transform, "Attack Title", "Атака", fFellI, 22, JournalSlate, TextAnchor.MiddleLeft);
             Place(attackTitle.rectTransform, Left, Left, new Vector2(230f, -52f), new Vector2(200f, 28f));
-            Text guardTitle = Txt(weaponStats.transform, "Guard Title", "Damage absorbed when guarding", fFellI, 22, JournalSlate, TextAnchor.MiddleLeft);
+            Text guardTitle = Txt(weaponStats.transform, "Guard Title", "Поглощение урона при блоке", fFellI, 22, JournalSlate, TextAnchor.MiddleLeft);
             Place(guardTitle.rectTransform, Left, Left, new Vector2(650f, -52f), new Vector2(420f, 28f));
 
             Image seal = Img(note.transform, "Fleuron", S("Ornaments/Fleuron_Icon.png"), WithAlpha(JournalSlate, 0.7f));
