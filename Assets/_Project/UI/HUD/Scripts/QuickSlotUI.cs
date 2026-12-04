@@ -32,6 +32,10 @@ namespace SG {
 
         public void Show()
         {
+            // Оружие и расходник загружаются в начале игры (иногда не один раз) — это не нажатие игрока
+            if (Time.timeSinceLevelLoad < 1f)
+                return;
+
             visibleTimer = visibleTime;
         }
 

@@ -85,6 +85,16 @@ namespace SG
             BuildWeaponInventoryWindow(f, uiManager);
             BuildItemStatsNote(f, uiManager);
 
+            // Деньги — справа на строке инструкции (обновляет PlayerProgressUI из блока здоровья)
+            PlayerProgressUI progress = canvasRoot.GetComponentInChildren<PlayerProgressUI>(true);
+            if (progress != null)
+            {
+                Text goldTitle = JText(f, "Gold Title", "Gold", 28, TextAnchor.MiddleRight, JournalSlate);
+                PlaceTL(goldTitle.rectTransform, Right, 1660f, 173f, 160f, 46f);
+                progress.goldText = JText(f, "Gold", "0 G", 32, TextAnchor.MiddleRight);
+                PlaceTL(progress.goldText.rectTransform, Right, 1830f, 173f, 160f, 46f);
+            }
+
             window.SetActive(false);
         }
 

@@ -55,9 +55,7 @@ namespace SG
 
             progress.experienceBar = BuildStatusBar(parent, "Experience Bar", new Vector2(202f, -118f), new Vector2(330f, 10f), new Color32(170, 112, 226, 255));
 
-            // Деньги — справа над полоской, на одной линии с уровнем
-            progress.goldText = Txt(parent, "Gold", "0 G", fGaraB, 20, PromptText, TextAnchor.LowerRight, true);
-            Place(progress.goldText.rectTransform, TopLeft, new Vector2(1f, 0f), new Vector2(598f, -94f), new Vector2(200f, 30f));
+            // Деньги — не в HUD, а на странице меню Esc (BuildInventory)
 
             GameObject flash = Node("Level Up", root);
             Place(R(flash), Top, Top, new Vector2(0f, -40f), new Vector2(520f, 90f));
