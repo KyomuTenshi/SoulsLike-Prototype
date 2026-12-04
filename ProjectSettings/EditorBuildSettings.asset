@@ -11,8 +11,5 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Prologue.unity
     guid: 9c61f4daba9f141f787bc4678da67e0d
-  - enabled: 1
-    path: Assets/_Project/Scenes/TestLocation.unity
-    guid: b9b98889b2b0d4f6b8418be880d5a21a
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0
