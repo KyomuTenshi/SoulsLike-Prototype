@@ -88,6 +88,17 @@ namespace SG {
             HandleCameraCollisions(delta);
         }
 
+        // Переход между уровнями (LevelTravel): камера сразу за спиной игрока, без догоняющего пролёта
+        public void SnapBehind(Transform target)
+        {
+            myTransform.position = target.position;
+            cameraFollowVelocity = Vector3.zero;
+            leftAndRightAngle = target.eulerAngles.y;
+            upAndDownAngle = 0f;
+            myTransform.rotation = Quaternion.Euler(0f, leftAndRightAngle, 0f);
+            cameraPivotTransform.localRotation = Quaternion.identity;
+        }
+
         //ROTATE THE CAMERA
         public void HandleCameraRotation()
         {

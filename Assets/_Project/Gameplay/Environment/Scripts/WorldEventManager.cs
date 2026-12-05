@@ -51,6 +51,9 @@ namespace SG {
             bossHasBeenDefeated = true;
             bossFightIsActive = false;
 
+            // Титры с авторами ассетов (через несколько секунд после победы)
+            CreditsRoll.Show();
+
             if (WorldMusic.Instance != null)
                 WorldMusic.Instance.PlayExploration();
 

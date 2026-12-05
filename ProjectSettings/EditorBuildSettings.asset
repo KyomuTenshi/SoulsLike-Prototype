@@ -14,5 +14,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/LocalOne.unity
     guid: 17a632ed4c0164fcea46ff809ac6f3ef
+  - enabled: 1
+    path: Assets/_Project/Scenes/Dungeon.unity
+    guid: 708be69c13872534c9f9915a2cc1457e
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0
