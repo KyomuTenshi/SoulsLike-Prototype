@@ -10,10 +10,16 @@ public abstract class State : MonoBehaviour
         // Здесь берётся направление, куда агент хочет идти (desiredVelocity). Пока путь не посчитан — прямо к цели.
         protected void RotateAlongNavMeshPath(EnemyManager enemyManager, Vector3 destination)
         {
-            enemyManager.navMeshAgent.enabled = true;
-            enemyManager.navMeshAgent.SetDestination(destination);
+            UnityEngine.AI.NavMeshAgent agent = enemyManager.navMeshAgent;
+            agent.enabled = true;
+            // Агент не на NavMesh (сцена без запечённой карты проходимости или персонаж сошёл с неё):
+            // пробуем поставить его на ближайшую точку; не вышло — идём прямо к цели без ошибки SetDestination
+            if (!agent.isOnNavMesh && UnityEngine.AI.NavMesh.SamplePosition(agent.transform.position, out UnityEngine.AI.NavMeshHit hit, 3f, UnityEngine.AI.NavMesh.AllAreas))
+                agent.Warp(hit.position);
+            if (agent.isOnNavMesh)
+                agent.SetDestination(destination);
 
-            Vector3 direction = enemyManager.navMeshAgent.desiredVelocity;
+            Vector3 direction = agent.isOnNavMesh ? agent.desiredVelocity : Vector3.zero;
             direction.y = 0;
 
             if (direction.sqrMagnitude < 0.01f)

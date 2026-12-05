@@ -224,8 +224,8 @@ MonoBehaviour:
   allowAIToPerformDodge: 0
   dodgeLikelyHood: 50
   companion: {fileID: 0}
-  maxDistanceFromCompanion: 10
-  returnDistanceFromCompanion: 3
+  maxDistanceFromCompanion: 5
+  returnDistanceFromCompanion: 2
   distanceFromCompanion: 0
 --- !u!114 &2955524807185971763
 MonoBehaviour:

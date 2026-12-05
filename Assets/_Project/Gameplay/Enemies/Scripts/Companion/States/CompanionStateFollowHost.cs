@@ -5,6 +5,23 @@ namespace SG {
     public class CompanionStateFollowHost : State
     {
         public CompanionStateIdle idleState;
+        [Tooltip("Дальше этого расстояния от игрока спутник переносится к нему")]
+        public float catchUpTeleportDistance = 30f;
+
+        static void CatchUp(EnemyManager ai)
+        {
+            Transform host = ai.companion.transform;
+            Vector3 p = host.position - host.forward * 2f + host.right * 1.2f;
+            if (UnityEngine.AI.NavMesh.SamplePosition(p, out UnityEngine.AI.NavMeshHit hit, 3f, UnityEngine.AI.NavMesh.AllAreas))
+                p = hit.position;
+            CharacterController cc = ai.GetComponent<CharacterController>();
+            bool was = cc != null && cc.enabled;
+            if (cc != null) cc.enabled = false;
+            ai.transform.SetPositionAndRotation(p, host.rotation);
+            if (cc != null) cc.enabled = was;
+            if (ai.navMeshAgent != null && ai.navMeshAgent.isOnNavMesh) ai.navMeshAgent.Warp(p);
+            ai.currentTarget = null;
+        }
 
         public override State Tick(EnemyManager aiCharacter, EnemyStatsManager enemyStats, EnemyAnimatorManager enemyAnimatorManager)
         {
@@ -38,10 +55,19 @@ namespace SG {
             aiCharacter.isBlocking = false;
             aiCharacter.currentTarget = null;
 
+            // Отстала совсем (застряла, упала, игрок ушёл через туман/по лестнице) — появляется рядом, за спиной
+            if (aiCharacter.distanceFromCompanion > catchUpTeleportDistance)
+            {
+                CatchUp(aiCharacter);
+                anim.SetFloat(AnimatorParams.Vertical, 0, 0.1f, Time.deltaTime);
+                return idleState;
+            }
+
             RotateAlongNavMeshPath(aiCharacter, aiCharacter.companion.transform.position);
 
-            // В туториале бежит, только пока дальше maxDistanceFromCompanion; здесь — до самого хозяина
-            anim.SetFloat(AnimatorParams.Vertical, 1, 0.1f, Time.deltaTime);
+            // Далеко — бежит, рядом — переходит на шаг, чтобы не проскакивать мимо игрока
+            float speed = aiCharacter.distanceFromCompanion > aiCharacter.returnDistanceFromCompanion + 3f ? 1f : 0.5f;
+            anim.SetFloat(AnimatorParams.Vertical, speed, 0.1f, Time.deltaTime);
             anim.SetFloat(AnimatorParams.Horizontal, 0, 0.1f, Time.deltaTime);
             return this;
         }
