@@ -48,7 +48,7 @@ namespace AshenMenu
         }
 
         public string menuScene = "MainMenu";
-        public string nextScene = "TestLocation";
+        public string nextScene = "LocalOne";
 
         [Header("Сцена")]
         public CanvasGroup fade;
