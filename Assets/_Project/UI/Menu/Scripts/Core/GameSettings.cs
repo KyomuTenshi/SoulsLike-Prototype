@@ -105,6 +105,7 @@ namespace AshenMenu
             s.language = PlayerPrefs.GetInt(Prefix + "language", s.language);
             s.Sanitize();
             Current = s;
+            AudioListener.volume = s.masterVolume; // общая громкость — сразу при запуске, а не только после смены в меню
             GraphicsApplier.Apply(s);
         }
 

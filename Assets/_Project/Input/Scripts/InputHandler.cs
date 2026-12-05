@@ -165,6 +165,15 @@ namespace SG {
                 cameraInput *= gamepadCameraSpeed * delta;
             }
 
+            // Настройки управления из меню: чувствительность 1..10 (4 — прежняя скорость) и инверсия оси Y
+            AshenMenu.GameSettings settings = AshenMenu.GameSettings.Current;
+            if (settings != null)
+            {
+                cameraInput *= Mathf.Clamp(settings.sensitivity, 1, 10) / 4f;
+                if (settings.invertY)
+                    cameraInput.y = -cameraInput.y;
+            }
+
             mouseX = cameraInput.x;
             mouseY = cameraInput.y;
         }
