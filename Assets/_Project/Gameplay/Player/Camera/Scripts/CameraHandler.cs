@@ -168,7 +168,12 @@ namespace SG {
                 targetPosition = -minimumCollisionOffset;
             }
 
-            cameraTransformPosition.z = Mathf.Lerp(cameraTransform.localPosition.z, targetPosition, delta / 0.2f);
+            // К стене камера прижимается сразу (иначе при беге и перекатах она плавно «въезжала» в стену
+            // и показывала, что за ней), а отъезжает назад плавно
+            float current = cameraTransform.localPosition.z;
+            cameraTransformPosition.z = targetPosition > current
+                ? targetPosition
+                : Mathf.Lerp(current, targetPosition, delta / 0.2f);
             cameraTransform.localPosition = cameraTransformPosition;
         }
 
